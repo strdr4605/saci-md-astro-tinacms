@@ -1,7 +1,7 @@
 ---
 name: Saci Polietilena 50x80 80mk
 categoryPath: content/categories/Polietilena.md
-slug: Saci Polietilena 50x80 80mk
+slug: saci-polietilena-50x80-80mk
 imgSrc: /saci_polietilena_50_80.jpg
 ---
 

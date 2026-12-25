@@ -1,7 +1,7 @@
 ---
 name: Saci Polietilena 50x92
 categoryPath: content/categories/Polietilena.md
-slug: Saci Polietilena 50x92
+slug: saci-polietilena-50x92
 imgSrc: /saci_polietilena_50_90.jpg
 ---
 
