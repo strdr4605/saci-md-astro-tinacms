@@ -277,6 +277,17 @@ const EXPECTATIONS = {
   },
 };
 
+const URL_SAFE_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+// The pages that the machine feeds must list.
+const FEED_PAGES = [
+  "/saci-pentru-legume/",
+  "/categorie/polipropilena/",
+  "/categorie/plasa/",
+  "/categorie/polietilena/",
+  "/categorie/big-bags/",
+];
+
 const UNIVERSAL = {
   titleMin: 10,
   titleMax: 75,
@@ -1244,6 +1255,47 @@ const distTarget = (target) => {
     : pageFile(target);
 };
 
+// A product slug is a URL path. Netlify redirects a path with capitals to the
+// lowercase path, so the canonical URL and the sitemap URL would redirect.
+const checkProductSlugs = (slugs) => {
+  for (const slug of slugs) {
+    if (!URL_SAFE_SLUG.test(slug)) {
+      fail(slug, "product-slug", "use only a-z, 0-9 and single dashes");
+    }
+  }
+};
+
+// The machine feeds must list the landing page and every category page.
+const checkFeeds = async () => {
+  const productFeed = JSON.parse(
+    await readFile(join(distDir, "product-index.json"), "utf8"),
+  );
+  const catalog = JSON.parse(
+    await readFile(join(distDir, ".well-known/ai-catalog.json"), "utf8"),
+  );
+
+  const feeds = {
+    "/product-index.json": [...productFeed.categories, ...(productFeed.pages ?? [])],
+    "/.well-known/ai-catalog.json": catalog.entries,
+  };
+
+  for (const [feed, entries] of Object.entries(feeds)) {
+    const urls = entries.map((entry) => entry.url);
+
+    for (const page of FEED_PAGES) {
+      if (!urls.includes(`${SITE}${page}`)) {
+        fail(feed, "feed-page", `no entry for ${page}`);
+      }
+    }
+
+    for (const { markdownUrl } of entries) {
+      if (markdownUrl && !existsSync(distTarget(new URL(markdownUrl).pathname))) {
+        fail(feed, "feed-markdown-exists", markdownUrl);
+      }
+    }
+  }
+};
+
 // T6: a noindex page must exist, carry noindex, and stay out of the sitemap.
 const checkNoindexPage = async (path, paths) => {
   const file = pageFile(path);
@@ -1322,6 +1374,9 @@ for (const { loc, lastmod } of entries) {
 if (entries.length !== paths.length) {
   fail("sitemap-0.xml", "sitemap-lastmod", `${entries.length} <url> entries, ${paths.length} <loc> entries`);
 }
+
+checkProductSlugs((await productPrices).keys());
+await checkFeeds();
 
 for (const path of NOINDEX) {
   await checkNoindexPage(path, paths);

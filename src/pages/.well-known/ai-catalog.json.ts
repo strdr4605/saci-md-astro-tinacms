@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { categoryFeedUrls } from "../../lib/categories";
+import { LEGUME_H1 } from "../../lib/legume";
 import { WHOLESALE_NOTE, formatPrice } from "../../lib/pricing";
 
 export const prerender = true;
@@ -52,7 +54,7 @@ export const GET: APIRoute = async () => {
     identifier: `urn:air:saci.md:category:${slugify(category.data.name)}`,
     displayName: `${category.data.name} — catalog saci.md`,
     type: "text/html",
-    url: `${SITE}/#${category.data.name}`,
+    url: categoryFeedUrls(category.filePath ?? "", category.data.name).url,
     representativeQueries: queries[category.data.name] ?? [
       category.data.name.toLowerCase(),
     ],
@@ -113,6 +115,17 @@ export const GET: APIRoute = async () => {
         representativeQueries: [
           "skills pentru agenți saci.md",
           "cum caut un sac potrivit",
+        ],
+      },
+      {
+        identifier: "urn:air:saci.md:page:saci-pentru-legume",
+        displayName: `${LEGUME_H1} — saci.md`,
+        type: "text/html",
+        url: `${SITE}/saci-pentru-legume/`,
+        representativeQueries: [
+          "saci pentru legume Chișinău",
+          "saci pentru cartofi, ceapă și morcov",
+          "de unde cumpăr saci pentru legume",
         ],
       },
       ...categoryEntries,

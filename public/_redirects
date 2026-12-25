@@ -1,0 +1,13 @@
+# Old product URLs with spaces. Netlify served them in lowercase too.
+/Saci%20Polietilena%2050x80%2080mk /saci-polietilena-50x80-80mk/ 301
+/Saci%20Polietilena%2050x80%2080mk.md /saci-polietilena-50x80-80mk.md 301
+/saci%20polietilena%2050x80%2080mk /saci-polietilena-50x80-80mk/ 301
+/saci%20polietilena%2050x80%2080mk.md /saci-polietilena-50x80-80mk.md 301
+/Saci%20Polietilena%2050x80%20120mk /saci-polietilena-50x80-120mk/ 301
+/Saci%20Polietilena%2050x80%20120mk.md /saci-polietilena-50x80-120mk.md 301
+/saci%20polietilena%2050x80%20120mk /saci-polietilena-50x80-120mk/ 301
+/saci%20polietilena%2050x80%20120mk.md /saci-polietilena-50x80-120mk.md 301
+/Saci%20Polietilena%2050x92 /saci-polietilena-50x92/ 301
+/Saci%20Polietilena%2050x92.md /saci-polietilena-50x92.md 301
+/saci%20polietilena%2050x92 /saci-polietilena-50x92/ 301
+/saci%20polietilena%2050x92.md /saci-polietilena-50x92.md 301
