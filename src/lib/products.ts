@@ -45,6 +45,9 @@ const CONSTRUCTION: Record<string, string> = {
 
 const EMPTY_CELL = "—";
 
+// The first words of a capacity that is a limit: "până la 30".
+export const UP_TO = "până la";
+
 // Short labels for the product card, for example "50 × 80 cm", "aprox. 25 kg".
 export const productChips = (facts: ProductFacts): string[] =>
   [
@@ -82,9 +85,15 @@ export const productSpecNotes = (facts: ProductFacts): string[] =>
     .map((spec) => spec.trim())
     .filter((spec) => spec !== "" && !splitSpec(spec));
 
-// "1000" kg reads better as "1 tonă". Other values stay in kg.
-export const capacityLabel = (capacityKg: string): string =>
-  capacityKg === "1000" ? "aprox. 1 tonă" : `aprox. ${capacityKg} kg`;
+// "1000" kg reads better as "1 tonă". A value that starts with "până la"
+// is a limit, thus it gets no "aprox.". Other values stay in kg.
+// scripts/seo-check.mjs (capacityText) has a copy of this rule.
+export const capacityLabel = (capacityKg: string): string => {
+  if (capacityKg === "1000") return "aprox. 1 tonă";
+  if (capacityKg.startsWith(UP_TO)) return `${capacityKg} kg`;
+
+  return `aprox. ${capacityKg} kg`;
+};
 
 // Sort order of a product list: by name, with "50x80" before "50x100".
 export const byProductName = (
@@ -213,7 +222,8 @@ export const productMarkdown = (
     ...productSpecRows(data).map((row) => `- ${row.label}: ${row.value}`),
     `- Preț: ${priceLine}`,
     `- ${WHOLESALE_NOTE}`,
-    `- Stoc: ${data.outOfStock ? "epuizat momentan" : "disponibil"}`,
+    // The stock line is written only when the product has `outOfStock`.
+    ...(data.outOfStock ? ["- Stoc: epuizat momentan"] : []),
     `- Pagina produsului: ${SITE_URL}${productPath(data.slug)}`,
     "",
     "## Descriere",

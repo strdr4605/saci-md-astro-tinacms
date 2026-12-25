@@ -96,7 +96,8 @@ export const GET: APIRoute = async () => {
         ? formatPrice(product.data.price, product.data.unit)
         : null,
       currency: "MDL",
-      unit: product.data.unit || "buc",
+      // The unit comes from the product data. A product with a pack is sold by the set.
+      unit: product.data.unit ?? (product.data.pack ? "set" : null),
       wholesaleNote: WHOLESALE_NOTE,
     })),
   };

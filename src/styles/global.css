@@ -44,10 +44,11 @@
   /*
     Brand green. Use `brand` only as a background or an accent line:
     its contrast on white is 2.3:1. Text, links and buttons use `brand-dark`
-    (4.9:1 on white) or `brand-deep` (7.5:1).
+    (5.4:1 on white, 4.9:1 on `surface`, 4.8:1 on `brand-tint`) or
+    `brand-deep`.
   */
   --color-brand: #9cb46c;
-  --color-brand-dark: #5e7a2e;
+  --color-brand-dark: #587329;
   --color-brand-deep: #445b1f;
   --color-brand-tint: #f1f5e8;
 
@@ -82,6 +83,8 @@
   html {
     /* The sticky header must not cover the target of an anchor link. */
     scroll-padding-top: 5.5rem;
+    /* The fixed call bar must not cover the control that has focus. */
+    scroll-padding-bottom: 4.5rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -225,14 +228,17 @@
       color 0.15s;
   }
 
+  /* A long label goes on 2 lines on a narrow screen. */
   .btn-lg {
     min-height: 3.25rem;
     padding: 0.875rem 1.5rem;
     font-size: 1.125rem;
+    white-space: normal;
+    text-align: center;
   }
 
   .btn-sm {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0.5rem 0.875rem;
     font-size: 0.9375rem;
   }

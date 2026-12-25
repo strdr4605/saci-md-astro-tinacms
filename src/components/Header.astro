@@ -17,12 +17,12 @@ const links = HEADER_LINKS.map((link) => ({
 ---
 
 <header class="site-header sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-  <div class="container-page flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
-    <a href="/" class="shrink-0" aria-label={`${COMPANY.brand} – pagina principală`}>
+  <div class="container-page flex h-16 items-center justify-between gap-2 min-[360px]:gap-3 sm:h-[4.5rem]">
+    <a href="/" class="inline-flex min-h-11 shrink-0 items-center" aria-label={`${COMPANY.brand} – pagina principală`}>
       <img
         src="/Logo.svg"
         alt={`${COMPANY.brand} – saci și big bags, ${COMPANY.name}`}
-        class="h-auto w-[104px] sm:w-[130px]"
+        class="h-auto w-[88px] min-[360px]:w-[104px] sm:w-[130px]"
         width="140"
         height="56"
         loading="eager"
@@ -49,7 +49,7 @@ const links = HEADER_LINKS.map((link) => ({
       <CallButton size="sm" class="sm:min-h-11 sm:px-4 sm:text-base" />
 
       <details class="mobile-menu min-[1100px]:hidden">
-        <summary class="btn btn-secondary btn-sm px-2.5" aria-label="Meniu">
+        <summary class="btn btn-secondary btn-sm min-w-11 px-2.5" aria-label="Meniu">
           <Icon name="menu" size={22} class="icon-open" />
           <Icon name="close" size={22} class="icon-close" />
         </summary>
@@ -79,7 +79,8 @@ const links = HEADER_LINKS.map((link) => ({
 </header>
 
 <script is:inline>
-  // Progressive: close the mobile menu with Escape or with a click outside.
+  // Progressive: close the mobile menu with Escape, with a click outside,
+  // or when the focus leaves the menu.
   (() => {
     const menu = document.querySelector("details.mobile-menu");
 
@@ -94,6 +95,12 @@ const links = HEADER_LINKS.map((link) => ({
 
     document.addEventListener("click", (event) => {
       if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+
+    menu.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+
+      if (menu.open && next && !menu.contains(next)) menu.open = false;
     });
   })();
 </script>

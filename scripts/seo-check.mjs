@@ -1325,14 +1325,25 @@ const checkNoindexPage = async (path, paths) => {
 // `runStep2Checks` is the entry point. The run block calls it.
 
 const TEL_HREF = "tel:+37369149730";
-const NO_TEL_LINK = new Set(["/old/", "/404.html"]);
+const NO_TEL_LINK = new Set(["/404.html"]);
 const GUIDE_REDIRECTS = [
   "/ghid/cum-alezi-sacii-pentru-legume /ghid/cum-alegi-sacii-pentru-legume/ 301",
   "/ghid/cum-alezi-sacii-pentru-legume/ /ghid/cum-alegi-sacii-pentru-legume/ 301",
   "/ghid/cum-alezi-sacii-pentru-legume.md /ghid/cum-alegi-sacii-pentru-legume.md 301",
 ];
 const TEXT_FILE = /\.(html|md|txt|json|js|xml|webmanifest)$|^_headers$|^_redirects$/;
-const PRICE_TEXT = /\d+(?:[.,]\d+)?\s*lei\b/gi;
+// A number, then "lei" or "MDL". The space can be a space, a no-break space
+// or its entity. "45 de lei" is a price text too.
+const PRICE_GAP = "(?:\\s|\\u00a0|&nbsp;|&#160;|&#xa0;)*";
+const PRICE_TEXT = new RegExp(
+  `\\d+(?:[.,]\\d+)?${PRICE_GAP}(?:de${PRICE_GAP})?(?:lei|mdl)\\b`,
+  "gi",
+);
+
+// Step 3 rules. Each list holds text that no file of dist/ can hold.
+const CLOSED_SACK_TEXT = /sac(?:i|ul|ii)?\s+(?:de\s+rafie\s+)?închi(?:s|și)/gi;
+const INFORMAL_LABELS = ["Vezi catalogul", "Arată harta", "Deschide în Google Maps"];
+const NOT_FOUND_PAGE = "/404.html";
 
 // The files that hold a manual copy of the company facts.
 // `needs` lists the facts that the file must hold.
@@ -1357,6 +1368,8 @@ const runStep2Checks = async (pages, routes) => {
   await checkGuideRedirects();
   await checkFeedProducts(feed);
   await checkPriceText(routes);
+  await checkForbiddenText();
+  checkFeedUnits(feed);
 };
 
 // Each page: 1 <h1>, 1 robots meta, the skip link, <main id="continut">,
@@ -1389,6 +1402,20 @@ const checkShell = async (page, routes) => {
     fail(page, "shell-tel-link", `no link to ${TEL_HREF}`);
   }
 
+  for (const tag of html.match(/<a\s[^>]*>/g) ?? []) {
+    const href = attr(tag, "href") ?? "";
+
+    if (href.startsWith("tel:") && href !== TEL_HREF) {
+      fail(page, "shell-tel-href", `phone link "${href}" is not ${TEL_HREF}`);
+    }
+  }
+
+  if (/<meta[^>]*name="keywords"/i.test(html)) {
+    fail(page, "shell-no-meta-keywords", "the page has a keywords meta tag");
+  }
+
+  if (page === NOT_FOUND_PAGE) checkNotFoundHead(page, html);
+
   const blocks = jsonLdOf(html);
   for (const block of blocks) {
     if (block.error) fail(page, "shell-json-ld-parse", block.error);
@@ -1397,6 +1424,10 @@ const checkShell = async (page, routes) => {
   const nodes = typesOf(blocks.filter((block) => block.data).map((block) => block.data));
   for (const key of ["aggregateRating", "review"]) {
     if (hasKey(nodes, key)) fail(page, "shell-no-rating", `JSON-LD holds "${key}"`);
+  }
+
+  if (hasEmptyList(nodes, "sameAs")) {
+    fail(page, "shell-no-empty-same-as", 'JSON-LD holds an empty "sameAs" list');
   }
 
   const product = routes.get(normalizePath(page));
@@ -1410,17 +1441,39 @@ const checkShell = async (page, routes) => {
   checkFaqMatch(page, html, nodes);
 };
 
+// The page for a URL that does not exist has no canonical link and no
+// link to a Markdown twin. No such twin is in dist/.
+const checkNotFoundHead = (page, html) => {
+  for (const tag of html.match(/<link\s[^>]*>/g) ?? []) {
+    const rel = attr(tag, "rel");
+
+    if (rel === "canonical") fail(page, "not-found-no-canonical", "the 404 page has a canonical link");
+
+    if (rel === "alternate" && attr(tag, "type") === "text/markdown") {
+      fail(page, "not-found-no-twin-link", "the 404 page has a link to a Markdown twin");
+    }
+  }
+};
+
 // The FAQPage questions and the questions that the visitor sees are the
-// same list: same count, same text, same order.
+// same list: same count, same text, same order. The answers agree too.
 const checkFaqMatch = (page, html, nodes) => {
-  const inData = nodes
+  const entities = nodes
     .filter((node) => node["@type"] === "FAQPage")
-    .flatMap((node) => node.mainEntity ?? [])
-    .map((item) => clean(item.name ?? ""));
+    .flatMap((node) => node.mainEntity ?? []);
+
+  const inData = entities.map((item) => clean(item.name ?? ""));
+  const answersInData = entities.map((item) => clean(item.acceptedAnswer?.text ?? ""));
+
+  const visibleText = (part) => clean(decodeEntities(part.replace(/<[^>]+>/g, "")));
 
   const inPage = [
     ...html.matchAll(/<summary[^>]*>\s*<h3[^>]*>([\s\S]*?)<\/h3>/g),
-  ].map((match) => clean(decodeEntities(match[1].replace(/<[^>]+>/g, ""))));
+  ].map((match) => visibleText(match[1]));
+
+  const answersInPage = [
+    ...html.matchAll(/<summary[^>]*>\s*<h3[^>]*>[\s\S]*?<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>/g),
+  ].map((match) => visibleText(match[1]));
 
   if (inData.length !== inPage.length) {
     fail(page, "faq-same-count", `${inData.length} in JSON-LD, ${inPage.length} in the page`);
@@ -1430,6 +1483,14 @@ const checkFaqMatch = (page, html, nodes) => {
   inData.forEach((question, index) => {
     if (question !== inPage[index]) {
       fail(page, "faq-same-text", `"${question}" is not "${inPage[index]}"`);
+    }
+
+    if (answersInData[index] === "" || answersInData[index] !== answersInPage[index]) {
+      fail(
+        page,
+        "faq-same-answer",
+        `answer of "${question}": JSON-LD "${answersInData[index]}", page "${answersInPage[index]}"`,
+      );
     }
   });
 };
@@ -1578,7 +1639,39 @@ const checkPriceText = async (routes) => {
 
 const priceTexts = (text) => new Set(text.match(PRICE_TEXT) ?? []);
 
-const normalPrice = (found) => found.replace(/\s+/g, " ").replace(",", ".").toLowerCase();
+// "45,00&nbsp;MDL" becomes "45.00 lei".
+const normalPrice = (found) =>
+  found
+    .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(",", ".")
+    .toLowerCase()
+    .replace(/(\d)\s*(?:de\s*)?(?:lei|mdl)$/, "$1 lei");
+
+// No text file of dist/ says that a rafie sack is closed. No file holds an
+// informal label: the site uses the formal voice.
+const checkForbiddenText = async () => {
+  for (const file of await textFiles(distDir)) {
+    const text = await readFile(join(distDir, file), "utf8");
+
+    for (const found of new Set(text.match(CLOSED_SACK_TEXT) ?? [])) {
+      fail(file, "no-closed-sack-text", `"${found}" has no source in content/`);
+    }
+
+    for (const label of INFORMAL_LABELS) {
+      if (text.includes(label)) fail(file, "no-informal-label", `informal label "${label}"`);
+    }
+  }
+};
+
+// A product that is sold as a pack does not have the unit "buc".
+const checkFeedUnits = (feed) => {
+  for (const product of feed.products) {
+    if (product.pack && product.unit === "buc") {
+      fail(`product-index.json ${product.slug}`, "feed-unit-pack", `pack "${product.pack}", unit "buc"`);
+    }
+  }
+};
 
 // The parts of a product file that describe only that product: all of the
 // Markdown twin; for an HTML page the <head>, the section with the <h1> and
@@ -1622,7 +1715,10 @@ const companyFacts = async () => {
 const capacityText = (capacityKg) => {
   if (capacityKg === null || capacityKg === undefined || capacityKg === "") return null;
 
-  return String(capacityKg) === "1000" ? "aprox. 1 tonă" : `aprox. ${capacityKg} kg`;
+  if (String(capacityKg) === "1000") return "aprox. 1 tonă";
+
+  // A value that starts with a word ("până la 30") is a limit of its own.
+  return /^\D/.test(String(capacityKg)) ? `${capacityKg} kg` : `aprox. ${capacityKg} kg`;
 };
 
 // The text files of dist/, as paths from dist/. No admin, no _astro.
@@ -1649,6 +1745,16 @@ const hasKey = (value, key) => {
   if (value === null || typeof value !== "object") return false;
 
   return key in value || Object.values(value).some((item) => hasKey(item, key));
+};
+
+// True when `key` holds an empty list at some depth of `value`.
+const hasEmptyList = (value, key) => {
+  if (Array.isArray(value)) return value.some((item) => hasEmptyList(item, key));
+  if (value === null || typeof value !== "object") return false;
+
+  if (Array.isArray(value[key]) && value[key].length === 0) return true;
+
+  return Object.values(value).some((item) => hasEmptyList(item, key));
 };
 
 const clean = (text) => text.replace(/\s+/g, " ").trim();

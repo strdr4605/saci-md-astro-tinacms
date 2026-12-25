@@ -52,7 +52,11 @@ const products = allProducts
   );
 
 const pageUrl = `${SITE_URL}${GUIDE_PATH}`;
-const pageImage = products[0] ? `${SITE_URL}${products[0].data.imgSrc}` : undefined;
+// The Article image must be 696 px wide or more. The photo of this product
+// is 1200 x 1200 px. The photos of the mesh sacks are 177 px wide.
+const ARTICLE_IMAGE_SLUG = "sac-polipropilena-50x80";
+const imageProduct = products.find((product) => product.data.slug === ARTICLE_IMAGE_SLUG);
+const pageImage = imageProduct ? `${SITE_URL}${imageProduct.data.imgSrc}` : undefined;
 
 const SIZE_TABLE_ID = "tabel-marimi";
 const PRODUCTS_ID = "produse";
@@ -96,9 +100,8 @@ const jsonLd = {
       name: GUIDE_H1,
       description: GUIDE_DESCRIPTION,
       datePublished: GUIDE_DATE_PUBLISHED,
-      dateModified: GUIDE_DATE_PUBLISHED,
       inLanguage: "ro",
-      image: pageImage,
+      ...(pageImage ? { image: pageImage } : {}),
       author: {
         "@type": "Organization",
         name: GUIDE_AUTHOR,

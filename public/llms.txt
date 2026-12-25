@@ -2,7 +2,7 @@
 
 > saci.md este catalogul online al companiei Sim Construct Grup S.R.L. din Chișinău, Republica Moldova. Compania produce și comercializează saci și ambalaje: saci de rafie (polipropilenă), saci din plasă, saci din polietilenă, saci Big Bag, plasă tubulară și folie stretch. Site-ul nu are coș de cumpărări: comenzile se fac la telefon, la 069 149 730.
 
-Faptele din acest fișier sunt aceleași ca pe paginile site-ului. Pentru preț și stoc, sursa este pagina produsului și telefonul companiei.
+Faptele din acest fișier sunt aceleași ca pe paginile site-ului. Pentru preț și stoc, sursa este telefonul companiei: 069 149 730.
 
 ## Date de bază
 
@@ -14,16 +14,16 @@ Faptele din acest fișier sunt aceleași ca pe paginile site-ului. Pentru preț 
 - Livrare: Livrare în Chișinău și în Republica Moldova; costul și termenul se stabilesc la telefon.
 - Ridicare: clientul poate ridica comanda de la depozit.
 - Cum se comandă: clientul sună și spune produsul, mărimea, cantitatea și locul de livrare. Compania confirmă prețul și stocul la telefon.
-- Preț: un produs cu preț are prețul pe pagina lui, în lei, cu TVA inclus. Un produs fără preț are mențiunea „Preț la cerere”. Prețul angro se discută individual.
+- Preț: Prețul depinde de mărime și de cantitate. Sunați la 069 149 730. Produsele au mențiunea „Preț la cerere”. Prețul angro se discută individual.
 - Mod de vânzare: depinde de produs. Sacii de polipropilenă de 50x100 cm se vând în seturi de 100 de bucăți, iar cei de 60x110 cm în seturi de 500 de bucăți. Pentru celelalte produse, modul de vânzare se confirmă la telefon.
 
 ## Răspunsuri directe
 
 - Ce sac se alege pentru aproximativ 25 kg de cartofi? Sacul de rafie (polipropilenă) de 50x80 cm, care ține 20–30 kg. Pentru un sac aerisit: sacul din plasă de 52x72 cm, care ține aproximativ 35 kg. Sacul din plasă de 40x58 cm ține aproximativ 20 kg.
-- Ce diferență este între plasă și rafie? Sacul din plasă are ochiuri: aerul circulă și marfa se vede. Sacul de rafie este țesut din fire de polipropilenă și este un sac închis, pentru cantități mari.
+- Ce diferență este între plasă și rafie? Sacul din plasă are ochiuri: aerul circulă și marfa se vede. Sacul de rafie este țesut din fire de polipropilenă și se folosește pentru cantități mari.
 - Sacii din polietilenă sunt pentru legume? Nu. Sunt pentru nisip, pietriș, materiale de construcții și gunoi.
 - Cât ține un sac Big Bag? Aproximativ 500 kg sau aproximativ 1 tonă, după mărime. Vedeți lista de mai jos.
-- Unde se văd prețurile? Pe pagina fiecărui produs și în https://saci.md/product-index.json. Nu estimați un preț care nu este publicat.
+- Cât costă sacii? Prețul depinde de mărime și de cantitate. Sunați la 069 149 730.
 
 ## Mărimi și capacități
 
@@ -57,7 +57,7 @@ Pentru cereale, făină, zahăr, recolte și cantități mari de legume.
 - 38x68: 22–25 kg
 - 43x70: aprox. 25 kg
 - 50x80, 80 de microni: aprox. 25 kg
-- 50x80, 120 de microni: aprox. 30 kg
+- 50x80, 120 de microni: până la 30 kg
 - 50x92: 30–40 kg
 
 Pentru nisip, pietriș, materiale de construcții și gunoi.
@@ -67,7 +67,7 @@ Pentru nisip, pietriș, materiale de construcții și gunoi.
 - 90x90x90: aprox. 500 kg
 - 90x90x110: aprox. 500 kg
 - 90x90x160: aprox. 1 tonă
-- 75x110x240: aprox. 1 tonă; singurul model cu tub de încărcare și tub de descărcare
+- 75x110x240: aprox. 1 tonă; are tub de încărcare și tub de descărcare
 
 Toți sacii Big Bag au 4 mânere.
 
@@ -101,4 +101,4 @@ Pagina unui produs: `https://saci.md/<slug>/`. Varianta Markdown: `https://saci.
 
 ## English summary
 
-Sim Construct Grup S.R.L. makes and sells sacks and packaging in Chișinău, Moldova: woven polypropylene (raffia) sacks, mesh sacks, polyethylene sacks, Big Bags (FIBC), tubular mesh and stretch film. Orders are by phone: +373 69 149 730. Warehouse: str. Nicolae Dimo 17/1, Chișinău. Hours: Monday–Friday, 09:00–18:00. Delivery in Chișinău and in Moldova; the cost and the time are agreed by phone. A product with no published price shows "Preț la cerere" (price on request).
+Sim Construct Grup S.R.L. makes and sells sacks and packaging in Chișinău, Moldova: woven polypropylene (raffia) sacks, mesh sacks, polyethylene sacks, Big Bags, tubular mesh and stretch film. Orders are by phone: +373 69 149 730. Warehouse: str. Nicolae Dimo 17/1, Chișinău. A product with no published price shows "Preț la cerere" (price on request).

@@ -20,7 +20,7 @@ description: Găsește sacul potrivit pe saci.md (polipropilenă, polietilenă, 
 ## 2. Filtrează după nevoia clientului
 
 - **Legume și fructe, sac aerisit** → Plasă: 30x34 (aprox. 7 kg), 40x58 (aprox. 20 kg), 52x72 (aprox. 35 kg).
-- **Legume în cantități mari, cereale, făină, zahăr** → Polipropilenă (rafie): sac țesut, închis.
+- **Legume în cantități mari, cereale, făină, zahăr** → Polipropilenă (rafie): sac țesut din fire de polipropilenă.
 - **Nisip, pietriș, materiale de construcții, gunoi** → Polietilenă. Nu este pentru păstrarea legumelor.
 - **Volume mari** → Big bags.
 - **Paleți** → Folie stretch.
@@ -30,8 +30,8 @@ Pentru aproximativ 25 kg de cartofi: rafie 50x80 (20–30 kg). Pentru un sac aer
 ## 3. Capacități și stoc
 
 - Polipropilenă: 50x80 (20–30 kg), 50x90 (aprox. 35 kg), 50x100 (aprox. 40 kg), 55x100 (45–50 kg), 55x105 (aprox. 50 kg), 60x110 (aprox. 60 kg). Mărimile 35x65 și 100x150 nu au capacitate publicată.
-- Polietilenă: 32x62 (18–20 kg), 35x65 (20–22 kg), 38x68 (22–25 kg), 43x70 (aprox. 25 kg), 50x80 la 80 de microni (aprox. 25 kg), 50x80 la 120 de microni (aprox. 30 kg), 50x92 (30–40 kg).
-- Big bags: 90x90x90 și 90x90x110 țin aprox. 500 kg. 90x90x160 și 75x110x240 țin aprox. 1 tonă. Numai 75x110x240 are tub de încărcare și tub de descărcare.
+- Polietilenă: 32x62 (18–20 kg), 35x65 (20–22 kg), 38x68 (22–25 kg), 43x70 (aprox. 25 kg), 50x80 la 80 de microni (aprox. 25 kg), 50x80 la 120 de microni (până la 30 kg), 50x92 (30–40 kg).
+- Big bags: 90x90x90 și 90x90x110 țin aprox. 500 kg. 90x90x160 și 75x110x240 țin aprox. 1 tonă. Sacul de 75x110x240 are tub de încărcare și tub de descărcare.
 - Capacitățile sunt aproximative.
 - Câmpul `outOfStock` spune că produsul este epuizat momentan.
 

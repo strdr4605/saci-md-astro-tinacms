@@ -6,6 +6,7 @@
 import { ASSUMPTIONS, COMPANY } from "../../lib/company";
 import { CATEGORY_PAGES, categoryPagePath } from "../../lib/categories";
 import { GUIDE_PATH, LEGUME_PATH, PACK_ANSWER } from "../../lib/legume";
+import { PRICE_ANSWER } from "../../lib/pricing";
 
 // ---------------------------------------------------------------- head
 
@@ -200,7 +201,7 @@ export const HOME_FAQ: HomeFaqItem[] = [
   {
     question: "Ce sac aleg pentru 25 kg de cartofi?",
     answer:
-      "Sacul de rafie (polipropilenă) de 50 × 80 cm ține 20–30 kg. Este un sac închis și rezistent. Dacă doriți un sac aerisit, sacul din plasă de 52 × 72 cm ține aproximativ 35 kg, iar sacul din plasă de 40 × 58 cm ține aproximativ 20 kg.",
+      "Sacul de rafie (polipropilenă) de 50 × 80 cm ține 20–30 kg. Dacă doriți un sac aerisit, sacul din plasă de 52 × 72 cm ține aproximativ 35 kg, iar sacul din plasă de 40 × 58 cm ține aproximativ 20 kg.",
   },
   {
     question: "Ce mărimi au sacii Big Bag și ce greutate țin?",
@@ -221,7 +222,7 @@ export const HOME_FAQ: HomeFaqItem[] = [
     : []),
   {
     question: "Cât costă sacii?",
-    answer: `Prețul depinde de mărimea sacului și de cantitate. Sunați la ${COMPANY.phoneDisplay}.`,
+    answer: PRICE_ANSWER,
   },
   {
     question: "Sacii se vând cu bucata sau în seturi?",

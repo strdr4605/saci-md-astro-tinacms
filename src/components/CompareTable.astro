@@ -27,6 +27,7 @@ const LONG_TEXT = 28;
 ---
 
 {rows.length > 0 && (
+  <p class="compare-hint">Glisați tabelul spre stânga pentru a vedea toate coloanele.</p>
   <div
     class:list={["compare-table", className]}
     role="region"
@@ -64,6 +65,19 @@ const LONG_TEXT = 28;
 )}
 
 <style>
+  /* The hint is for a small screen, where the table is wider than the page. */
+  .compare-hint {
+    margin: 0 0 0.5rem;
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 48rem) {
+    .compare-hint {
+      display: none;
+    }
+  }
+
   /* The wrapper scrolls. The page does not get a horizontal scroll bar. */
   .compare-table {
     overflow-x: auto;
@@ -124,8 +138,9 @@ const LONG_TEXT = 28;
   /* A link in a cell has a tall tap area. */
   tbody a {
     display: inline-block;
-    padding-block: 0.375rem;
-    margin-block: -0.375rem;
+    min-width: 2.75rem;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
     color: var(--color-brand-dark);
     font-weight: 700;
     text-decoration: underline;

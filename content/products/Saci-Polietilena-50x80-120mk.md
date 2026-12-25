@@ -4,7 +4,7 @@ categoryPath: content/categories/Polietilena.md
 slug: saci-polietilena-50x80-120mk
 imgSrc: /saci_polietilena_50_80_120mk.jpg
 size: "50 × 80 cm"
-capacityKg: "30"
+capacityKg: "până la 30"
 material: "Polietilenă"
 thicknessMicrons: 120
 ---

@@ -15,6 +15,10 @@ const ORDER_NOTE =
 
 // The categories that recommend_sack reads for each use.
 // The names are the category names of /product-index.json, without diacritics.
+// A Big Bag is not an answer for a weight below this, in kg.
+const BIG_BAG_MIN_KG = 300;
+const BIG_BAG_CATEGORY = "big bags";
+
 const USE_CATEGORIES = {
   legume: ["plasa", "polipropilena"],
   cereale: ["polipropilena", "big bags"],
@@ -204,7 +208,7 @@ function buildTools(index) {
     {
       name: "recommend_sack",
       description:
-        "Recomandă saci de pe saci.md pentru o greutate pe sac, în kg. Pentru fiecare categorie, întoarce cel mai mic sac care ține greutatea. Capacitățile sunt aproximative.",
+        "Recomandă saci de pe saci.md pentru o greutate pe sac, în kg. Pentru fiecare categorie, întoarce sacii cu cea mai mică capacitate care țin greutatea. Sub 300 kg nu întoarce saci Big Bag. Capacitățile sunt aproximative.",
       inputSchema: {
         type: "object",
         properties: {
@@ -236,13 +240,16 @@ function buildTools(index) {
             (category) =>
               !wantedCategories || wantedCategories.includes(normalize(category.name)),
           )
-          .map((category) =>
-            smallestSackFor(
+          .filter(
+            (category) =>
+              weight >= BIG_BAG_MIN_KG || normalize(category.name) !== BIG_BAG_CATEGORY,
+          )
+          .flatMap((category) =>
+            smallestSacksFor(
               weight,
               index.products.filter((product) => product.category === category.name),
             ),
-          )
-          .filter(Boolean);
+          );
 
         return result({
           weightKg: weight,
@@ -250,9 +257,9 @@ function buildTools(index) {
           count: recommendations.length,
           recommendations: recommendations.map(({ product, range }) => ({
             ...productSummary(product),
-            capacityKg: capacityLabel(range),
+            capacityKg: capacityLabel(product, range),
           })),
-          note: "Capacitățile sunt aproximative și depind de produs. Sacul din plasă este aerisit. Sacul de rafie (polipropilenă) este un sac închis. Confirmați mărimea, prețul și stocul la telefon.",
+          note: "Capacitățile sunt aproximative și depind de produs. Sacul din plasă are ochiuri: aerul circulă. Sacul de rafie este țesut din fire de polipropilenă. Confirmați mărimea, prețul și stocul la telefon.",
           phone: index.company.phoneDisplay,
         });
       },
@@ -307,6 +314,8 @@ function productSummary(product) {
     slug: product.slug,
     category: product.category,
     size: product.size ?? null,
+    capacityKg: product.capacityKg ?? null,
+    pack: product.pack ?? null,
     specs: product.specs,
     url: product.url,
     markdownUrl: product.markdownUrl,
@@ -361,10 +370,12 @@ function capacityRange(product) {
   return { min: Math.min(...numbers), max: Math.max(...numbers) };
 }
 
-// The smallest sack in stock that holds the weight. A sack with a range,
-// for example 20–30 kg, is not an answer for a weight below the range.
-// This is the same rule as smallestSackFor in src/lib/legume.ts.
-function smallestSackFor(weight, products) {
+// The sacks in stock with the smallest capacity that holds the weight.
+// 2 sacks with the same capacity are both given, the smaller sack first.
+// A sack with a range, for example 20–30 kg, is not an answer for a weight
+// below the range. This is the same rule as smallestSackFor in
+// src/lib/legume.ts.
+function smallestSacksFor(weight, products) {
   const candidates = products
     .filter((product) => !product.outOfStock)
     .map((product) => ({ product, range: capacityRange(product) }))
@@ -373,15 +384,36 @@ function smallestSackFor(weight, products) {
 
   const best = candidates[0];
 
-  if (!best) return null;
+  if (!best) return [];
 
   const isRange = best.range.min < best.range.max;
 
-  if (isRange && best.range.min > weight) return null;
+  if (isRange && best.range.min > weight) return [];
 
-  return best;
+  return candidates
+    .filter(
+      (entry) => entry.range.max === best.range.max && entry.range.min === best.range.min,
+    )
+    .sort((a, b) => sizeVolume(a.product) - sizeVolume(b.product));
 }
 
-function capacityLabel(range) {
-  return range.min < range.max ? `${range.min}–${range.max}` : `aprox. ${range.max}`;
+// "90 × 90 × 110 cm" gives 90 * 90 * 110. A product with no size goes last.
+function sizeVolume(product) {
+  const numbers = (String(product.size ?? "").match(/\d+/g) || []).map(Number);
+
+  if (numbers.length === 0) return Infinity;
+
+  return numbers.reduce((volume, side) => volume * side, 1);
+}
+
+// The same words as the pages: "20–30", "aprox. 35", "până la 30",
+// "aprox. 1 tonă".
+function capacityLabel(product, range) {
+  const own = String(product.capacityKg ?? "");
+
+  if (/^\D/.test(own)) return own;
+  if (range.min < range.max) return `${range.min}–${range.max}`;
+  if (range.max === 1000) return "aprox. 1 tonă";
+
+  return `aprox. ${range.max}`;
 }

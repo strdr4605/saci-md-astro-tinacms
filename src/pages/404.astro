@@ -6,7 +6,6 @@
 import Layout from "../layouts/Layout.astro";
 import CallButton from "../components/CallButton.astro";
 import SectionHeading from "../components/SectionHeading.astro";
-import { SITE_URL } from "../lib/categories";
 import { CATEGORY_LINKS, CONTACT_LINK, LEGUME_LINK } from "../lib/navigation";
 
 const LINKS = [
@@ -19,7 +18,8 @@ const LINKS = [
 <Layout
   title="Pagina nu a fost găsită | Saci.md"
   description="Pagina pe care o căutați nu există. Vedeți catalogul de saci sau sunați-ne pentru ajutor."
-  canonical={`${SITE_URL}/404/`}
+  canonical={null}
+  markdownAlternate={false}
   robots="noindex"
 >
   <section class="section-y bg-white">

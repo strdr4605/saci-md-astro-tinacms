@@ -22,23 +22,23 @@ const slugify = (value: string) =>
 // in content/categories/. A category that is not here gets its own name.
 const queries: Record<string, string[]> = {
   Polipropilenă: [
-    "saci albi din polipropilenă",
+    "saci polipropilenă 50x100",
     "saci pentru zahăr și făină",
     "saci rafie 50x80",
   ],
   Polietilenă: [
     "saci de polietilenă pentru gunoi",
-    "folie pentru materiale de construcții",
+    "saci de polietilenă pentru nisip",
     "saci PE 50x80",
   ],
   Plasă: [
     "saci plasă pentru fructe și legume",
     "rașchel 30x34",
-    "saci mesh pentru cireșe",
+    "saci plasă 40x58",
   ],
   "Big bags": [
-    "big bags FIBC",
-    "saci jumbo 90x90x110",
+    "saci big bag 90x90x90",
+    "saci big bag 1 tonă",
     "containere flexibile pentru cereale",
   ],
   "Plasă tubulară și stretch": [
@@ -74,7 +74,6 @@ export const GET: APIRoute = async () => {
     url: `${SITE}${productPath(product.data.slug)}`,
     representativeQueries: [
       product.data.name.toLowerCase(),
-      `${product.data.name.toLowerCase()} preț`,
       `specificații ${product.data.name.toLowerCase()}`,
     ],
     price: product.data.price ? product.data.price / 100 : null,
@@ -82,7 +81,7 @@ export const GET: APIRoute = async () => {
       ? formatPrice(product.data.price, product.data.unit)
       : null,
     currency: "MDL",
-    unit: product.data.unit || "buc",
+    unit: product.data.unit ?? (product.data.pack ? "set" : null),
     wholesaleNote: WHOLESALE_NOTE,
   }));
 
