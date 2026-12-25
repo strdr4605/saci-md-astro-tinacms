@@ -101,6 +101,24 @@ export function categoryHref(categoryFile: string, categoryName: string): string
   return page ? categoryPagePath(page.slug) : `#${categoryName}`;
 }
 
+// Absolute URLs of a category for the machine feeds.
+// A category without its own page has no Markdown twin.
+export function categoryFeedUrls(
+  categoryFile: string,
+  categoryName: string,
+): { url: string; markdownUrl: string | null } {
+  const page = CATEGORY_PAGES.find(
+    (candidate) => candidate.categoryPath === categoryFile,
+  );
+
+  if (!page) return { url: `${SITE_URL}/#${categoryName}`, markdownUrl: null };
+
+  return {
+    url: `${SITE_URL}${categoryPagePath(page.slug)}`,
+    markdownUrl: `${SITE_URL}/categorie/${page.slug}.md`,
+  };
+}
+
 export function categoryPagePath(slug: string): string {
   return `/categorie/${slug}/`;
 }

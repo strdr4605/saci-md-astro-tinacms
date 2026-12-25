@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { categoryFeedUrls } from "../lib/categories";
+import { LEGUME_DESCRIPTION, LEGUME_H1 } from "../lib/legume";
 import { WHOLESALE_NOTE, formatPrice } from "../lib/pricing";
 
 export const prerender = true;
@@ -26,10 +28,19 @@ export const GET: APIRoute = async () => {
     },
     categories: categories.map((category) => ({
       name: category.data.name,
+      ...categoryFeedUrls(category.filePath ?? "", category.data.name),
       productCount: products.filter((p) =>
         category.filePath.includes(p.data.categoryPath),
       ).length,
     })),
+    pages: [
+      {
+        name: LEGUME_H1,
+        url: `${SITE}/saci-pentru-legume/`,
+        markdownUrl: `${SITE}/saci-pentru-legume.md`,
+        description: LEGUME_DESCRIPTION,
+      },
+    ],
     products: products.map((product) => ({
       name: product.data.name,
       slug: product.data.slug,
