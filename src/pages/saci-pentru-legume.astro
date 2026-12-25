@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
 import Map from "../components/Map.astro";
 import { SITE_URL, productPath } from "../lib/categories";
 import IMAGE_SIZES from "../lib/image-sizes.json";
@@ -79,11 +78,10 @@ const jsonLd = {
   canonical={pageUrl}
   jsonLd={jsonLd}
 >
-  <Header />
 
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
+  <div class="container-page flex flex-col gap-10 py-10">
     <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Saci.md</a>
+      <a href="/" class="hover:text-brand-dark">Saci.md</a>
       <span aria-hidden="true"> / </span>
       <span>{LEGUME_H1}</span>
     </nav>
@@ -130,7 +128,7 @@ const jsonLd = {
             )}
             <a
               href={productPath(product.data.slug)}
-              class="text-sm font-medium text-brand hover:underline"
+              class="text-sm font-medium text-brand-dark hover:underline"
             >
               Vezi {product.data.name}
             </a>
@@ -145,8 +143,8 @@ const jsonLd = {
         Citiți ghidul cu mărimile, capacitățile în kg și tipul de sac pentru fiecare
         produs:{" "}
         <a
-          href="/ghid/cum-alezi-sacii-pentru-legume/"
-          class="font-medium text-brand hover:underline"
+          href="/ghid/cum-alegi-sacii-pentru-legume/"
+          class="font-medium text-brand-dark hover:underline"
         >
           Cum alegi saci pentru legume în Chișinău
         </a>
@@ -157,22 +155,22 @@ const jsonLd = {
       <h2 class="text-2xl text-neutral-700">Mai multe tipuri de saci</h2>
       <ul class="flex flex-col gap-2 text-neutral-600">
         <li>
-          <a href="/categorie/polipropilena/" class="font-medium text-brand hover:underline">
+          <a href="/categorie/polipropilena/" class="font-medium text-brand-dark hover:underline">
             Saci din polipropilenă (rafie) pentru recolte și cereale
           </a>
         </li>
         <li>
-          <a href="/categorie/plasa/" class="font-medium text-brand hover:underline">
+          <a href="/categorie/plasa/" class="font-medium text-brand-dark hover:underline">
             Saci din plasă pentru cartofi, ceapă, morcov și fructe
           </a>
         </li>
         <li>
-          <a href="/categorie/polietilena/" class="font-medium text-brand hover:underline">
+          <a href="/categorie/polietilena/" class="font-medium text-brand-dark hover:underline">
             Saci din polietilenă pentru nisip, gunoi și construcții
           </a>
         </li>
         <li>
-          <a href="/categorie/big-bags/" class="font-medium text-brand hover:underline">
+          <a href="/categorie/big-bags/" class="font-medium text-brand-dark hover:underline">
             Saci Big Bag pentru recolte și volume mari
           </a>
         </li>
@@ -199,7 +197,7 @@ const jsonLd = {
         de la depozit sau cereți livrare în Chișinău.
       </p>
     </section>
-  </main>
+  </div>
 
   <Map />
 </Layout>

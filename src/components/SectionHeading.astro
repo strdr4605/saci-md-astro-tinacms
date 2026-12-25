@@ -1,0 +1,42 @@
+---
+// The heading of a page section: optional eyebrow, title, optional lead text.
+// Usage:
+//   <SectionHeading title="Saci din plasă" lead="Trei mărimi, pentru 7–35 kg." />
+//   <SectionHeading tag="h1" eyebrow="Ghid" title="Cum alegi sacii" align="center" />
+
+interface Props {
+  title: string;
+  // h1 gets the size heading-1, h2 gets heading-2, h3 gets heading-3.
+  tag?: "h1" | "h2" | "h3";
+  eyebrow?: string;
+  lead?: string;
+  align?: "left" | "center";
+  id?: string;
+  class?: string;
+}
+
+const {
+  title,
+  tag: Tag = "h2",
+  eyebrow,
+  lead,
+  align = "left",
+  id,
+  class: className = "",
+} = Astro.props;
+
+const SIZE_CLASS = { h1: "heading-1", h2: "heading-2", h3: "heading-3" };
+---
+
+<div
+  class:list={[
+    "flex max-w-3xl flex-col gap-2",
+    align === "center" && "mx-auto items-center text-center",
+    className,
+  ]}
+>
+  {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+  <Tag id={id} class={SIZE_CLASS[Tag]}>{title}</Tag>
+  {lead && <p class="text-lead">{lead}</p>}
+  <slot />
+</div>

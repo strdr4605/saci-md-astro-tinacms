@@ -1,6 +1,9 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import MobileCallBar from "../components/MobileCallBar.astro";
+import { CATEGORY_PAGES, categoryPagePath } from "../lib/categories";
+import { ASSUMPTIONS, COMPANY, openingHoursSpecification } from "../lib/company";
 import "../styles/global.css";
 
 interface Props {
@@ -30,6 +33,102 @@ const {
 // Markdown version of this page, for agents
 const pagePath = Astro.url.pathname.replace(/\/$/, "");
 const markdownHref = pagePath === "" ? "/index.md" : `${pagePath}.md`;
+
+const isHome = pagePath === "";
+
+// ---------------------------------------------------------------- JSON-LD
+// The company nodes are on every page. The facts come from company.ts.
+// Layout must not add a BreadcrumbList or a FAQPage: the pages own these.
+
+const siteRoot = `${COMPANY.siteUrl}/`;
+
+const postalAddress = {
+  "@type": "PostalAddress",
+  streetAddress: COMPANY.streetAddress,
+  addressLocality: COMPANY.city,
+  addressCountry: COMPANY.countryCode,
+};
+
+const areaServed = [
+  { "@type": "City", name: COMPANY.city },
+  { "@type": "Country", name: COMPANY.country },
+];
+
+const hoursSpecification = openingHoursSpecification();
+
+const siteGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteRoot}#organization`,
+      name: COMPANY.legalName,
+      url: siteRoot,
+      logo: `${siteRoot}Logo.svg`,
+      description:
+        "Producător și distribuitor de saci din polipropilenă, polietilenă și rafie în Moldova.",
+      address: postalAddress,
+      telephone: COMPANY.phoneInternational,
+      ...(ASSUMPTIONS.email ? { email: ASSUMPTIONS.email } : {}),
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: COMPANY.phoneInternational,
+        contactType: "sales",
+        areaServed,
+      },
+      sameAs: ASSUMPTIONS.sameAs,
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": `${siteRoot}#localbusiness`,
+      name: COMPANY.legalName,
+      url: siteRoot,
+      logo: `${siteRoot}Logo.svg`,
+      image: `${siteRoot}poster.webp`,
+      description:
+        "Producător și distribuitor de saci și ambalaje în Chișinău, Republica Moldova.",
+      telephone: COMPANY.phoneInternational,
+      address: postalAddress,
+      areaServed,
+      hasMap: COMPANY.mapUrl,
+      ...(hoursSpecification.length > 0
+        ? { openingHoursSpecification: hoursSpecification }
+        : {}),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteRoot}#website`,
+      name: "Saci.md",
+      url: siteRoot,
+      inLanguage: "ro",
+      description:
+        "Saci din polipropilenă pentru cereale și polietilenă pentru gunoi și construcții. Oferim big bags, plasa și stretch film pentru Moldova.",
+      publisher: { "@id": `${siteRoot}#organization` },
+    },
+    // The page node uses the URL of the current page, not the home URL.
+    {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: "ro",
+      isPartOf: { "@id": `${siteRoot}#website` },
+    },
+  ],
+};
+
+const categoryList = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Categorii de produse",
+  itemListElement: CATEGORY_PAGES.map((page, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: page.h1,
+    url: `${COMPANY.siteUrl}${categoryPagePath(page.slug)}`,
+  })),
+};
 ---
 
 <!doctype html>
@@ -44,7 +143,7 @@ const markdownHref = pagePath === "" ? "/index.md" : `${pagePath}.md`;
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords} />
-    <meta name="author" content="Sim Construct Grup S.R.L." />
+    <meta name="author" content={COMPANY.legalName} />
     <meta name="robots" content="index, follow" />
     <meta name="language" content="Romanian" />
     <meta name="revisit-after" content="7 days" />
@@ -74,6 +173,9 @@ const markdownHref = pagePath === "" ? "/index.md" : `${pagePath}.md`;
     <!-- Markdown version of this page, for agents -->
     <link rel="alternate" type="text/markdown" title="Markdown version" href={markdownHref} />
 
+    <!-- Font: preload the main file. The latin-ext file loads on demand. -->
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+
     <!-- Favicon -->
     <link rel="icon" type="image/gif" href="/favicon.gif" />
     <link rel="canonical" href={canonical} />
@@ -84,140 +186,11 @@ const markdownHref = pagePath === "" ? "/index.md" : `${pagePath}.md`;
     <meta name="geo.position" content="47.0400;28.8690" />
     <meta name="ICBM" content="47.0400, 28.8690" />
 
-    <!--
-      Schema.org Structured Data - Organization and LocalBusiness.
-      sameAs stays empty: the Google Business Profile URL, the Facebook URL,
-      the email address, the CUI and the opening hours are still unknown.
-      Add the links in the sameAs array when they arrive.
-    -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "@id": "https://saci.md/#organization",
-            "name": "Sim Construct Grup S.R.L.",
-            "url": "https://saci.md/",
-            "logo": "https://saci.md/Logo.svg",
-            "description": "Producător și distribuitor de saci din polipropilenă, polietilenă și rafie în Moldova.",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "str. Nicolae Dimo 17/1",
-              "addressLocality": "Chișinău",
-              "addressCountry": "MD"
-            },
-            "telephone": "+373 69 149 730",
-            "contactPoint": {
-              "@type": "ContactPoint",
-              "telephone": "+373 69 149 730",
-              "contactType": "sales",
-              "areaServed": [
-                { "@type": "City", "name": "Chișinău" },
-                { "@type": "Country", "name": "Republica Moldova" }
-              ]
-            },
-            "sameAs": []
-          },
-          {
-            "@type": "LocalBusiness",
-            "@id": "https://saci.md/#localbusiness",
-            "name": "Sim Construct Grup S.R.L.",
-            "url": "https://saci.md/",
-            "logo": "https://saci.md/Logo.svg",
-            "image": "https://saci.md/poster.webp",
-            "description": "Producător și distribuitor de saci și ambalaje în Chișinău, Republica Moldova.",
-            "telephone": "+373 69 149 730",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "str. Nicolae Dimo 17/1",
-              "addressLocality": "Chișinău",
-              "addressCountry": "MD"
-            },
-            "areaServed": [
-              { "@type": "City", "name": "Chișinău" },
-              { "@type": "Country", "name": "Republica Moldova" }
-            ],
-            "hasMap": "https://maps.app.goo.gl/GAWu84AruE7GSy628"
-          }
-        ]
-      }
-    </script>
+    <!-- Schema.org: Organization, LocalBusiness, WebSite, WebPage. See siteGraph above. -->
+    <script type="application/ld+json" set:html={JSON.stringify(siteGraph)} />
 
-    <!-- Schema.org - WebSite -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Saci.md",
-        "url": "https://saci.md",
-        "description": "Saci din polipropilenă pentru cereale și polietilenă pentru gunoi și construcții. Oferim big bags, plasa și stretch film pentru Moldova.",
-        "publisher": {
-          "@type": "Organization",
-          "@id": "https://saci.md/#organization",
-          "name": "Sim Construct Grup S.R.L."
-        }
-      }
-    </script>
-
-    <!-- Schema.org - WebPage -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "name": "Saci.md - Saci din polipropilenă și polietilenă",
-        "url": "https://saci.md",
-        "description": "Saci albi din polipropilenă pentru cereale și mărfuri industriale. Polietilenă pentru gunoi și materiale de construcții. Big bags, plasa, stretch film.",
-        "keywords": "saci, saci albi, saci zahar, saci cereale, saci constructii, polipropilena, polietilena, big bags, agricultura, Moldova"
-      }
-    </script>
-
-    <!-- Schema.org - ItemList for Categories -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "name": "Categorii de produse",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Saci Polietilenă",
-            "description": "Saci pentru construcții și uz gospodăresc"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Saci Polipropilenă",
-            "description": "Saci rafie pentru agricultură și construcții"
-          },
-          {
-            "@type": "ListItem",
-            "position": 3,
-            "name": "Saci Plasă",
-            "description": "Saci mesh pentru fructe și legume"
-          },
-          {
-            "@type": "ListItem",
-            "position": 4,
-            "name": "Big Bags",
-            "description": "Containere flexibile pentru transport și depozitare"
-          },
-          {
-            "@type": "ListItem",
-            "position": 5,
-            "name": "Plasă Tubulară",
-            "description": "Role plasa pentru ambalare diverse produse"
-          },
-          {
-            "@type": "ListItem",
-            "position": 6,
-            "name": "Stretch Film",
-            "description": "Folie stretch pentru paletizare"
-          }
-        ]
-      }
-    </script>
+    <!-- Schema.org: the four category pages. Only on the home page. -->
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(categoryList)} />}
 
     <!-- Custom JSON-LD from props -->
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
@@ -225,19 +198,40 @@ const markdownHref = pagePath === "" ? "/index.md" : `${pagePath}.md`;
     <!-- Custom head content slot -->
     <slot name="head" />
   </head>
-  <body class="pb-12">
+  <body class="pb-[4.25rem] md:pb-0">
+    <a href="#continut" class="skip-link">Sari la conținut</a>
     <script src="/webmcp.js" defer></script>
-    <slot />
+
+    <Header />
+
+    <main id="continut" tabindex="-1">
+      <slot />
+    </main>
+
     <Footer />
+    <MobileCallBar />
   </body>
 </html>
 
 <style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow-x: hidden;
+  /* The skip link is visible only when it has the keyboard focus. */
+  .skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: -4rem;
+    z-index: 50;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-control);
+    background: var(--color-ink);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+
+  main:focus {
+    outline: none;
   }
 </style>

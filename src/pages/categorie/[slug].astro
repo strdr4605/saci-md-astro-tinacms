@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import Header from "../../components/Header.astro";
 import Map from "../../components/Map.astro";
 import {
   CATEGORY_PAGES,
@@ -71,11 +70,10 @@ const jsonLd = {
   canonical={pageUrl}
   jsonLd={jsonLd}
 >
-  <Header />
 
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
+  <div class="container-page flex flex-col gap-10 py-10">
     <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Saci.md</a>
+      <a href="/" class="hover:text-brand-dark">Saci.md</a>
       <span aria-hidden="true"> / </span>
       <span>{page.h1}</span>
     </nav>
@@ -84,7 +82,7 @@ const jsonLd = {
       <h1 class="text-3xl font-bold text-neutral-700 md:text-4xl">{page.h1}</h1>
       <p>
         Nu sunteți sigur ce sac să alegeți? Citiți
-        <a href="/saci-pentru-legume/" class="font-medium text-brand underline">
+        <a href="/saci-pentru-legume/" class="font-medium text-brand-dark underline">
           ce sac se potrivește pentru legume
         </a>
         și ce mărime trebuie să alegeți.
@@ -121,7 +119,7 @@ const jsonLd = {
         ))}
       </ul>
     </section>
-  </main>
+  </div>
 
   <Map />
 </Layout>

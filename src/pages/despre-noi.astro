@@ -1,6 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
 import Map from "../components/Map.astro";
 import { company } from "../lib/markdown";
 
@@ -41,11 +40,10 @@ const jsonLd = {
   canonical={pageUrl}
   jsonLd={jsonLd}
 >
-  <Header />
 
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
+  <div class="container-page flex flex-col gap-10 py-10">
     <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Saci.md</a>
+      <a href="/" class="hover:text-brand-dark">Saci.md</a>
       <span aria-hidden="true"> / </span>
       <span>{h1}</span>
     </nav>
@@ -69,23 +67,23 @@ const jsonLd = {
         Producem saci și ambalaje pentru legume, cereale, făină, zahăr, gunoi și
         material de construcții, plus big bags și alte ambalaje. Catalogul
         complet este pe paginile
-        <a href="/categorie/polipropilena/" class="font-medium text-brand underline">
+        <a href="/categorie/polipropilena/" class="font-medium text-brand-dark underline">
           saci din polipropilenă
         </a>
         ,{" "}
-        <a href="/categorie/plasa/" class="font-medium text-brand underline">
+        <a href="/categorie/plasa/" class="font-medium text-brand-dark underline">
           saci din plasă
         </a>
         ,{" "}
-        <a href="/categorie/polietilena/" class="font-medium text-brand underline">
+        <a href="/categorie/polietilena/" class="font-medium text-brand-dark underline">
           saci din polietilenă
         </a>{" "}
         și{" "}
-        <a href="/categorie/big-bags/" class="font-medium text-brand underline">
+        <a href="/categorie/big-bags/" class="font-medium text-brand-dark underline">
           big bags
         </a>
         . Pentru legume, vezi ghidul
-        <a href="/saci-pentru-legume/" class="font-medium text-brand underline">
+        <a href="/saci-pentru-legume/" class="font-medium text-brand-dark underline">
           ce sac se potrivește pentru legume
         </a>
         .
@@ -97,7 +95,7 @@ const jsonLd = {
       <p>{company.address}</p>
       <p>
         Telefon:{" "}
-        <a href="tel:+37369149730" class="font-medium text-brand underline">
+        <a href="tel:+37369149730" class="font-medium text-brand-dark underline">
           069 149 730
         </a>
         . Format internațional: +373 69 149 730.
@@ -108,7 +106,7 @@ const jsonLd = {
           href={company.map}
           target="_blank"
           rel="noopener noreferrer"
-          class="font-medium text-brand underline"
+          class="font-medium text-brand-dark underline"
         >
           depozitul pe Google Maps
         </a>
@@ -124,13 +122,13 @@ const jsonLd = {
       </p>
       <p>
         Pagina de contact are toate datele de mai sus:{" "}
-        <a href="/contact/" class="font-medium text-brand underline">
+        <a href="/contact/" class="font-medium text-brand-dark underline">
           contact Sim Construct Grup S.R.L. în Chișinău
         </a>
         .
       </p>
     </section>
-  </main>
+  </div>
 
   <Map />
 </Layout>
