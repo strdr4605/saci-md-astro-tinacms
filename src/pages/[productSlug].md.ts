@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
-import { buildProductMarkdown } from "../lib/markdown";
+import { productMarkdown } from "../lib/products";
 
 export const prerender = true;
 
@@ -21,10 +21,7 @@ export const GET: APIRoute = async ({ props }) => {
     (item) => item.filePath === product.data.categoryPath,
   );
 
-  return new Response(
-    buildProductMarkdown(product, category?.data.name ?? ""),
-    {
-      headers: { "Content-Type": "text/markdown; charset=utf-8" },
-    },
-  );
+  return new Response(productMarkdown(product, category?.data.name ?? ""), {
+    headers: { "Content-Type": "text/markdown; charset=utf-8" },
+  });
 };
