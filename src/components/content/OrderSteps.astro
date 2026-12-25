@@ -1,0 +1,70 @@
+---
+// A numbered list of steps, for example "how to order".
+// Usage: <OrderSteps steps={ORDER_STEPS} />
+
+interface Step {
+  title: string;
+  text: string;
+}
+
+interface Props {
+  steps: Step[];
+  class?: string;
+}
+
+const { steps, class: className = "" } = Astro.props;
+---
+
+<ol class:list={["order-steps", className]}>
+  {steps.map((step, index) => (
+    <li>
+      <span class="order-step-number" aria-hidden="true">{index + 1}</span>
+      <div>
+        <strong>{step.title}</strong>
+        <p>{step.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .order-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .order-step-number {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: var(--color-brand-dark);
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 800;
+  }
+
+  strong {
+    display: block;
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0.125rem 0 0;
+    max-width: 60ch;
+  }
+</style>

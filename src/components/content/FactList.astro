@@ -1,0 +1,110 @@
+---
+// The company facts as a list: phone, address, hours, delivery.
+// All values come from src/lib/company.ts. A fact with no value is not shown.
+// Usage: <FactList />  or  <FactList showPhone={false} />
+
+import { COMPANY } from "../../lib/company";
+import Icon from "../Icon.astro";
+import { DELIVERY_TEXT, FULL_ADDRESS, HOURS_LABEL } from "./company-text";
+
+interface Props {
+  // Set to false when a call button is next to the list.
+  showPhone?: boolean;
+  class?: string;
+}
+
+const { showPhone = true, class: className = "" } = Astro.props;
+---
+
+<dl class:list={["fact-list", className]}>
+  {showPhone && (
+    <div>
+      <dt><Icon name="phone" size={18} />Telefon</dt>
+      <dd>
+        <a href={COMPANY.telHref}>{COMPANY.phoneDisplay}</a>
+        <span class="fact-note">Format internațional: {COMPANY.phoneInternational}</span>
+      </dd>
+    </div>
+  )}
+
+  <div>
+    <dt><Icon name="pin" size={18} />Adresă</dt>
+    <dd>
+      {FULL_ADDRESS}
+      <a href={COMPANY.mapUrl} target="_blank" rel="noopener noreferrer" class="link fact-note">
+        Deschideți harta în Google Maps
+      </a>
+    </dd>
+  </div>
+
+  {HOURS_LABEL && (
+    <div>
+      <dt><Icon name="clock" size={18} />Program</dt>
+      <dd>{HOURS_LABEL}</dd>
+    </div>
+  )}
+
+  {DELIVERY_TEXT && (
+    <div>
+      <dt><Icon name="truck" size={18} />Livrare</dt>
+      <dd>{DELIVERY_TEXT}</dd>
+    </div>
+  )}
+</dl>
+
+<style>
+  .fact-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .fact-list > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-block: 0.75rem;
+  }
+
+  .fact-list > div + div {
+    border-top: 1px solid var(--color-line);
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  dt :global(svg) {
+    flex-shrink: 0;
+    color: var(--color-brand-dark);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  /* A second line below the value. A link here has a tall tap area. */
+  .fact-note {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  span.fact-note {
+    color: var(--color-ink-muted);
+  }
+
+  dd a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+</style>
