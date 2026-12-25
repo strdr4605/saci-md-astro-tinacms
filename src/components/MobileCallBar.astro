@@ -6,7 +6,8 @@ import { COMPANY } from "../lib/company";
 import Icon from "./Icon.astro";
 ---
 
-<div
+<aside
+  aria-label="Contact rapid"
   class="mobile-call-bar fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white shadow-bar md:hidden"
 >
   <div class="container-page flex gap-2 py-2">
@@ -19,12 +20,13 @@ import Icon from "./Icon.astro";
       target="_blank"
       rel="noopener noreferrer"
       class="btn btn-secondary"
+      aria-label="Locație pe hartă"
     >
       <Icon name="pin" size={18} />
-      <span>Locație</span>
+      <span class="max-[359px]:hidden">Locație</span>
     </a>
   </div>
-</div>
+</aside>
 
 <style>
   /* Keep the bar above the home indicator of a phone. */

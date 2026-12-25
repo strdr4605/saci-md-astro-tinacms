@@ -116,7 +116,8 @@ const year = new Date().getFullYear();
   .footer-link {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     text-decoration: none;
   }
 
@@ -131,6 +132,12 @@ const year = new Date().getFullYear();
     display: inline-flex;
     align-items: flex-start;
     gap: 0.625rem;
+  }
+
+  /* The phone and the address links have a tap height of 44 px. */
+  a.footer-fact {
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   .footer-fact :global(.footer-icon) {

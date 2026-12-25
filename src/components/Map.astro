@@ -1,7 +1,7 @@
 ---
 // The location block: address, hours, link to Google Maps, and the map.
 // The map is a facade: the page loads the Google iframe (about 450 KB) only
-// after the visitor selects "Arată harta". Without JavaScript the visitor
+// after the visitor selects "Arătați harta". Without JavaScript the visitor
 // uses the link to Google Maps.
 // Usage: <Map />  or  <Map heading="Unde ne găsiți" />
 
@@ -49,7 +49,7 @@ const hours = ASSUMPTIONS.openingHours;
           class="btn btn-secondary"
         >
           <Icon name="pin" size={18} />
-          <span>Deschide în Google Maps</span>
+          <span>Deschideți în Google Maps</span>
         </a>
       </div>
     </div>
@@ -63,7 +63,7 @@ const hours = ASSUMPTIONS.openingHours;
       <div class="flex flex-col items-center gap-3 p-6 text-center">
         <Icon name="pin" size={40} class="text-brand-dark" />
         <p class="heading-3">{COMPANY.address}</p>
-        <button type="button" class="btn btn-primary" data-map-load>Arată harta</button>
+        <button type="button" class="btn btn-primary" data-map-load>Arătați harta</button>
       </div>
     </div>
   </div>

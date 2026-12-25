@@ -8,6 +8,7 @@
 // stops the build when a sentence and a product do not agree.
 
 import { ASSUMPTIONS, COMPANY } from "./company";
+import { PRICE_ANSWER } from "./pricing";
 
 // ---------------------------------------------------------------- landing
 
@@ -22,7 +23,7 @@ export const LEGUME_TITLE =
   "Saci pentru legume în Chișinău: rafie, plasă, polietilenă | Saci.md";
 
 export const LEGUME_DESCRIPTION =
-  "Saci pentru legume în Chișinău: rafie din polipropilenă, saci din plasă și polietilenă pentru cartofi, ceapă, morcov. Livrare în Chișinău și în Moldova.";
+  "Saci pentru legume în Chișinău: rafie din polipropilenă, saci din plasă și polietilenă pentru cartofi, ceapă, morcov. Depozit în Chișinău.";
 
 export const LEGUME_H1 = "Saci pentru legume în Chișinău";
 
@@ -55,8 +56,8 @@ export const POTATO_ANSWER =
 
 // The text below the hero and the text of the Markdown twin.
 export const LEGUME_PARAGRAPHS = [
-  "Alegeți sacul după două lucruri: greutatea pe care o puneți într-un sac și cât aer trebuie să ajungă la legume. Sacul din plasă lasă aerul să circule. Sacul de rafie este un sac închis și rezistent, pentru cantități mari.",
-  `Prețul depinde de mărime și de cantitate. Un produs fără preț afișat are mențiunea „Preț la cerere”: sunați la ${PHONE} și spuneți mărimea și cantitatea. Prețul angro se discută individual.`,
+  "Alegeți sacul după două lucruri: greutatea pe care o puneți într-un sac și cât aer trebuie să ajungă la legume. Sacul din plasă lasă aerul să circule. Sacul de rafie este țesut din fire de polipropilenă și se folosește pentru cantități mari.",
+  PRICE_ANSWER,
 ];
 
 export type LegumeMaterial = {
@@ -83,11 +84,11 @@ export const LEGUME_MATERIALS: LegumeMaterial[] = [
   {
     name: "Rafie (polipropilenă)",
     href: "/categorie/polipropilena/",
-    air: "Sac închis, fără ochiuri",
+    air: "Sac țesut din fire de polipropilenă",
     strength: "20–30 kg la 50x80 cm, aprox. 40 kg la 50x100 cm",
     use: "Cantități mari de cartofi și ceapă, recolte, cereale, făină, zahăr",
     paragraph:
-      "Rafia este numele obișnuit al sacilor țesuți din fire de polipropilenă. Sacul de rafie este închis, fără ochiuri, și se folosește pentru cantități mari. Sacul de 50x80 cm ține 20–30 kg, iar sacul de 50x100 cm ține aproximativ 40 kg. Sacii de 50x100 cm sunt rezistenți la apă și la lumină.",
+      "Rafia este numele obișnuit al sacilor țesuți din fire de polipropilenă. Sacul de rafie se folosește pentru cantități mari. Sacul de 50x80 cm ține 20–30 kg, iar sacul de 50x100 cm ține aproximativ 40 kg. Sacii de 50x100 cm sunt rezistenți la apă și la lumină.",
   },
   {
     name: "Polietilenă",
@@ -135,8 +136,6 @@ export const PACK_ANSWER = `Depinde de produs. Sacii de polipropilenă de 50x100
 
 const DELIVERY_ANSWER = `${DELIVERY} ${PICKUP}`;
 
-const PRICE_ANSWER = `Prețul depinde de mărime, de grosimea materialului și de cantitate. Un produs fără preț afișat are mențiunea „Preț la cerere”. Sunați la ${PHONE} și spuneți mărimea și cantitatea. Prețul angro se discută individual.`;
-
 const HOURS_FAQ: LegumeFaq[] = HOURS
   ? [
       {
@@ -154,12 +153,12 @@ export const LEGUME_FAQ: LegumeFaq[] = [
   {
     question: "Ce sac aleg pentru ceapă, morcov și roșii?",
     answer:
-      "Alegeți după greutate și după cât aer trebuie să ajungă la legume. Sacul din plasă lasă aerul să circule: 30x34 cm pentru aproximativ 7 kg, 40x58 cm pentru aproximativ 20 kg, 52x72 cm pentru aproximativ 35 kg. Sacul de rafie din polipropilenă este un sac închis și rezistent: 50x80 cm pentru 20–30 kg, 50x100 cm pentru aproximativ 40 kg.",
+      "Alegeți după greutate și după cât aer trebuie să ajungă la legume. Sacul din plasă lasă aerul să circule: 30x34 cm pentru aproximativ 7 kg, 40x58 cm pentru aproximativ 20 kg, 52x72 cm pentru aproximativ 35 kg. Sacul de rafie este țesut din fire de polipropilenă: 50x80 cm pentru 20–30 kg, 50x100 cm pentru aproximativ 40 kg.",
   },
   {
     question: "Ce diferență este între sacii de rafie și sacii din plasă?",
     answer:
-      "Sacii de rafie sunt țesuți din fire de polipropilenă și sunt saci închiși, fără ochiuri. Sacii din plasă au ochiuri rare: aerul circulă, iar cumpărătorul vede ce este în sac. Sacii din polietilenă sunt pentru nisip, gunoi și construcții, nu pentru păstrarea legumelor.",
+      "Sacii de rafie sunt țesuți din fire de polipropilenă. Sacii din plasă au ochiuri rare: aerul circulă, iar cumpărătorul vede ce este în sac. Sacii din polietilenă sunt pentru nisip, gunoi și construcții, nu pentru păstrarea legumelor.",
   },
   {
     question: "Ce înseamnă mărimile 30x34, 40x58, 52x72, 50x80 și 50x100?",
@@ -235,7 +234,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     heading: "Ce sac aleg pentru 25 kg de cartofi",
     answer: POTATO_ANSWER,
     paragraphs: [
-      "Ambele tipuri de sac se folosesc pentru cartofi. Diferența este aerisirea. Sacul din plasă lasă aerul să circule și arată marfa. Sacul de rafie este un sac închis și rezistent, pentru transport și pentru cantități mari.",
+      "Ambele tipuri de sac se folosesc pentru cartofi. Sacul din plasă are ochiuri: lasă aerul să circule și arată marfa. Sacul de rafie este țesut din fire de polipropilenă și se folosește pentru cantități mari.",
       "Pentru saci mai grei, sacul de rafie de 50x100 cm ține aproximativ 40 kg. Pentru cantități mici de cartofi, sacul din plasă de 30x34 cm ține aproximativ 7 kg.",
     ],
   },
@@ -257,7 +256,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       "Folosiți sacul de rafie pentru cantități mari și pentru transport: sacul de 50x80 cm ține 20–30 kg, iar sacul de 50x100 cm ține aproximativ 40 kg.",
     paragraphs: [
       "Rafia este numele obișnuit al sacilor țesuți din polipropilenă. La sacul de 50x80 cm, firele au o grosime cuprinsă între 600 și 1200 den, iar sacul este sigilat la un capăt.",
-      "Folosiți rafia pentru cantități mari de cartofi, ceapă și morcov, pentru recolte, cereale, făină și zahăr. Sacul de rafie este un sac închis, fără ochiuri. Dacă legumele au nevoie de aer, alegeți un sac din plasă.",
+      "Folosiți rafia pentru cantități mari de cartofi, ceapă și morcov, pentru recolte, cereale, făină și zahăr. Dacă legumele au nevoie de aer, alegeți un sac din plasă.",
       "Sacii de 50x100 cm sunt rezistenți la apă și la lumină. Ei se livrează în seturi de câte 100 de bucăți. După curățare, acești saci pot fi reciclați.",
       "Pentru greutăți mai mari există și alte mărimi de rafie: 50x90 cm pentru aproximativ 35 kg, 55x100 cm pentru 45–50 kg, 55x105 cm pentru aproximativ 50 kg și 60x110 cm pentru aproximativ 60 kg.",
     ],
@@ -268,18 +267,17 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     answer:
       "Sacii din polietilenă nu sunt pentru păstrarea legumelor. Big bag-urile sunt pentru volume mari: aproximativ 500 kg sau aproximativ 1 tonă, după mărime.",
     paragraphs: [
-      "Sacii din polietilenă sunt făcuți dintr-o folie densă de plastic, care nu lasă să treacă apa și praful. Acești saci sunt pentru nisip, pietriș, pământ, resturi din construcții și gunoi. Sacul de polietilenă de 50x80 cm ține aproximativ 25 kg la grosimea de 80 de microni și aproximativ 30 kg la grosimea de 120 de microni.",
+      "Sacii din polietilenă sunt făcuți dintr-o folie densă de plastic, care nu lasă să treacă apa și praful. Acești saci sunt pentru nisip, pietriș, pământ, resturi din construcții și gunoi. Sacul de polietilenă de 50x80 cm ține aproximativ 25 kg la grosimea de 80 de microni și până la 30 kg la grosimea de 120 de microni.",
       "Pentru legume, polietilena nu este alegerea potrivită: sacul este închis la aer, iar umiditatea rămâne înăuntru.",
       "Big bag-urile sunt saci mari din polipropilenă, cu 4 mânere. Sacii Big Bag de 90x90x90 cm și de 90x90x110 cm țin aproximativ 500 kg. Sacii Big Bag de 90x90x160 cm și de 75x110x240 cm țin aproximativ 1 tonă.",
-      "Numai sacul Big Bag de 75x110x240 cm are tub de încărcare și tub de descărcare. Mărimea lui este potrivită pentru europalet. Big bag-ul se folosește pentru recolte și volume mari: cereale, nisip, pământ și materiale de construcție.",
+      "Sacul Big Bag de 75x110x240 cm are tub de încărcare și tub de descărcare. Mărimea lui este potrivită pentru europalet. Big bag-ul se folosește pentru recolte și volume mari: cereale, nisip, pământ și materiale de construcție.",
     ],
   },
   {
     id: "pret",
     heading: "Cât costă sacii pentru legume",
-    answer: `Un produs fără preț afișat are mențiunea „Preț la cerere”. Sunați la ${PHONE}: prețul depinde de mărime, de grosime și de cantitate, iar prețul angro se discută individual.`,
+    answer: PRICE_ANSWER,
     paragraphs: [
-      "Prețul depinde de mărimea sacului, de grosimea materialului și de cantitatea comandată. Pentru comenzi angro, prețul se discută individual.",
       `Sunați la ${PHONE} și spuneți ce tip de sac, ce mărime și ce cantitate doriți. La telefon aflați prețul și stocul pentru comanda dumneavoastră.`,
       `Modul de vânzare depinde de produs. Sacii de polipropilenă de 50x100 cm se livrează în seturi de câte 100 de bucăți, iar sacii de 60x110 cm, în seturi de câte 500 de bucăți. Pentru celelalte mărimi, întrebați la telefon cum se vând.`,
     ],
@@ -303,7 +301,7 @@ export const GUIDE_FAQ: LegumeFaq[] = [
   {
     question: "Ce diferență este între rafie, plasă și polietilenă?",
     answer:
-      "Rafia este sacul țesut din fire de polipropilenă: un sac închis și rezistent, pentru cantități mari. Plasa are ochiuri rare, lasă aerul să circule și arată marfa. Polietilena este o folie densă, care nu lasă apa și praful să treacă, și este pentru nisip, gunoi și construcții.",
+      "Rafia este sacul țesut din fire de polipropilenă, pentru cantități mari. Plasa are ochiuri rare, lasă aerul să circule și arată marfa. Polietilena este o folie densă, care nu lasă apa și praful să treacă, și este pentru nisip, gunoi și construcții.",
   },
   {
     question: "Cât ține un sac Big Bag?",
@@ -418,12 +416,15 @@ export const sizeLabel = (size?: string): string =>
   (size ?? "").replace(/\s*×\s*/g, "x");
 
 // "20–30" becomes "20–30 kg", "35" becomes "aprox. 35 kg",
-// "1000" becomes "aprox. 1 tonă". An empty value gives "–".
+// "1000" becomes "aprox. 1 tonă", "până la 30" becomes "până la 30 kg".
+// An empty value gives "–".
 export const capacityText = (capacityKg?: string): string => {
   if (!capacityKg) return "–";
   if (capacityKg === "1000") return "aprox. 1 tonă";
 
-  return /\d\D+\d/.test(capacityKg) ? `${capacityKg} kg` : `aprox. ${capacityKg} kg`;
+  const hasOwnLimit = /\d\D+\d/.test(capacityKg) || /^\D/.test(capacityKg);
+
+  return hasOwnLimit ? `${capacityKg} kg` : `aprox. ${capacityKg} kg`;
 };
 
 // One short line of facts for a product, for the Markdown twins:
@@ -451,7 +452,7 @@ const CAPACITY_CLAIMS: Record<string, string> = {
   "sac-polipropilena-55x105": "50",
   "sac-polipropilena-60x110": "60",
   "saci-polietilena-50x80-80mk": "25",
-  "saci-polietilena-50x80-120mk": "30",
+  "saci-polietilena-50x80-120mk": "până la 30",
   "saci-big-bags-90x90x90": "500",
   "saci-big-bags-90x90x110": "500",
   "saci-big-bags-90x90x160": "1000",
