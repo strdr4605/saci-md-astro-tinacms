@@ -1,0 +1,59 @@
+---
+// A grid of link cards: a title, one line of text, an arrow.
+// Usage: <LinkCards links={[{ href: "/categorie/plasa/", title: "Saci din plasă", text: "…" }]} />
+
+import Icon from "../Icon.astro";
+
+interface LinkCard {
+  href: string;
+  title: string;
+  text?: string;
+}
+
+interface Props {
+  links: LinkCard[];
+  // The heading level of each title.
+  tag?: "h2" | "h3";
+  class?: string;
+}
+
+const { links, tag: Tag = "h3", class: className = "" } = Astro.props;
+---
+
+<ul class:list={["grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4", className]}>
+  {links.map((link) => (
+    <li>
+      <a href={link.href} class="link-card card card-link">
+        <Tag class="heading-3">{link.title}</Tag>
+        {link.text && <span class="link-card-text">{link.text}</span>}
+        <Icon name="arrow" size={18} class="link-card-arrow" />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    height: 100%;
+    min-height: 44px;
+    padding: 1rem 1.125rem;
+    text-decoration: none;
+  }
+
+  .link-card-text {
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  .link-card :global(.link-card-arrow) {
+    margin-top: auto;
+    color: var(--color-brand-dark);
+  }
+
+  .link-card:hover :global(.heading-3) {
+    color: var(--color-brand-deep);
+  }
+</style>

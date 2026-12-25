@@ -7,25 +7,33 @@ description: Pregătește o cerere de ofertă sau de comandă pentru saci și am
 
 ## 1. Adună datele lipsă
 
-Cere doar informațiile care nu are deja:
+Cere numai informațiile pe care nu le ai:
 
 - Tipul sacului (polipropilenă, polietilenă, plasă, big bags, stretch).
-- Dimensiunile sau capacitatea necesară.
-- Cantitatea (bucăți sau paleți).
-- Produsul împachetat (cereale, făină, zahăr, deșeuri, nisip, fructe).
-- Locul de livrare (oraș, regiune).
-- Termenul dorit.
+- Mărimea, sau greutatea pe care clientul o pune într-un sac.
+- Cantitatea (bucăți sau seturi).
+- Produsul ambalat (legume, cereale, făină, zahăr, nisip, gunoi).
+- Locul de livrare, sau ridicare de la depozit.
+
+Dacă clientul nu știe mărimea, citește ghidul: https://saci.md/ghid/cum-alegi-sacii-pentru-legume/
 
 ## 2. Trimite cererea
 
-- Telefon: +373 69 149 730 (069 149 730).
-- Adresă: str. Nicolae Dimo 17/1, Chișinău, Republica Moldova.
-- Hartă: https://maps.app.goo.gl/GAWu84AruE7GSy628
-- Site: https://saci.md
+Comenzile se fac la telefon. Clientul sună și spune produsul, mărimea, cantitatea și locul de livrare.
 
-Nu trimite comenzi în numele clientului. Predă cererea și menționează că agentul a transmis-o, iar echipa comercială confirmă prețul, stocul și termenul de livrare.
+- Telefon: +373 69 149 730 (069 149 730).
+- Program: Luni–Vineri, 09:00–18:00.
+- Adresă (depozit): str. Nicolae Dimo 17/1, Chișinău, Republica Moldova.
+- Hartă: https://maps.app.goo.gl/GAWu84AruE7GSy628
+- Livrare: Livrare în Chișinău și în Republica Moldova; costul și termenul se stabilesc la telefon.
+- Pagina de contact: https://saci.md/contact/
+
+Nu trimite comenzi în numele clientului. Dă-i clientului cererea pregătită și spune-i că Sim Construct Grup confirmă prețul, stocul și livrarea la telefon.
 
 ## 3. Limitări
 
-- Site-ul nu publică prețuri și nu are coș de cumpărări.
-- Prețurile, stocul și livrările le confirmă doar Sim Construct Grup.
+- Site-ul nu are coș de cumpărări și nu primește comenzi online.
+- Un produs cu preț are prețul pe pagina lui și în `product-index.json`. Un produs fără preț are mențiunea „Preț la cerere”. Nu inventa prețuri.
+- Prețul angro se discută individual.
+- Nu promite un cost sau un termen de livrare: ele se stabilesc la telefon.
+- Big bags: 90x90x90 și 90x90x110 țin aprox. 500 kg; 90x90x160 și 75x110x240 țin aprox. 1 tonă.
