@@ -131,7 +131,7 @@ export const LEGUME_CATEGORY_LINKS: LegumeLink[] = [
 
 // One answer for the unit of sale. It names only the products with a
 // `pack` value. Do not write "all sacks are sold in sets".
-const PACK_ANSWER = `Depinde de produs. Sacii de polipropilenă de 50x100 cm se livrează în seturi de câte 100 de bucăți, iar sacii de 60x110 cm, în seturi de câte 500 de bucăți. Pentru celelalte mărimi, întrebați la ${PHONE} cum se vând. Prețul angro se discută individual.`;
+export const PACK_ANSWER = `Depinde de produs. Sacii de polipropilenă de 50x100 cm se livrează în seturi de câte 100 de bucăți, iar sacii de 60x110 cm, în seturi de câte 500 de bucăți. Pentru celelalte mărimi, întrebați la ${PHONE} cum se vând. Prețul angro se discută individual.`;
 
 const DELIVERY_ANSWER = `${DELIVERY} ${PICKUP}`;
 

@@ -45,7 +45,7 @@ const jsonLd = {
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Saci.md", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
         { "@type": "ListItem", position: 2, name: h1, item: pageUrl },
       ],
     },
@@ -64,7 +64,7 @@ const jsonLd = {
 
   <section class="bg-brand-tint">
     <div class="container-page flex flex-col gap-6 py-8 md:py-12">
-      <Breadcrumbs items={[{ label: "Contact" }]} rootLabel="Saci.md" />
+      <Breadcrumbs items={[{ label: "Contact" }]} />
 
       <div class="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
         <div class="flex flex-col gap-5">

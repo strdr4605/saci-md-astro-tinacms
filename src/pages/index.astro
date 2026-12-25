@@ -14,7 +14,14 @@ import FactsStrip from "../components/home/FactsStrip.astro";
 import OrderSteps from "../components/home/OrderSteps.astro";
 import UseTiles from "../components/home/UseTiles.astro";
 import WeightFinder from "../components/home/WeightFinder.astro";
-import { HOME_FAQ, buildCatalog, buildWeightRows } from "../components/home/content";
+import {
+  HOME_DESCRIPTION,
+  HOME_FAQ,
+  HOME_H1,
+  HOME_TITLE,
+  buildCatalog,
+  buildWeightRows,
+} from "../components/home/content";
 import { SITE_URL, productPath } from "../lib/categories";
 
 const catalog = buildCatalog(
@@ -56,7 +63,13 @@ const jsonLd = {
 };
 ---
 
-<Layout jsonLd={jsonLd}>
+<Layout
+  title={HOME_TITLE}
+  description={HOME_DESCRIPTION}
+  ogTitle={HOME_H1}
+  ogDescription={HOME_DESCRIPTION}
+  jsonLd={jsonLd}
+>
   <Hero />
   <FactsStrip />
   <UseTiles />

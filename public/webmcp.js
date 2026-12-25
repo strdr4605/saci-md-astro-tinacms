@@ -127,7 +127,7 @@ function buildTools(index) {
           category: {
             type: "string",
             description:
-              "Filtru după categorie: Polipropilenă, Polietilenă, Plasă, Big bags, Plasă tubulară si stretch, Altele.",
+              "Filtru după categorie: Polipropilenă, Polietilenă, Plasă, Big bags, Plasă tubulară și stretch.",
           },
           maxResults: {
             type: "integer",

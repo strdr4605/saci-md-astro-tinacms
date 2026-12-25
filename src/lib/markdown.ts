@@ -1,5 +1,5 @@
 import { COMPANY } from "./company";
-import { WHOLESALE_NOTE, TVA_LABEL, formatPrice } from "./pricing";
+import { formatPrice } from "./pricing";
 
 // The Markdown twins and the feeds read this object.
 // The values come from company.ts. Keep the shape.
@@ -11,43 +11,9 @@ export const company = {
   map: COMPANY.mapUrl,
 };
 
+// The product URL ends with a slash, the same as in the feeds.
 const productUrl = (slug: string) =>
-  `${company.site}/${encodeURIComponent(slug)}`;
-
-export const buildProductMarkdown = (
-  product: any,
-  categoryName: string,
-): string => {
-  const priceLine = product.data.price
-    ? `${formatPrice(product.data.price, product.data.unit)} · ${TVA_LABEL}`
-    : "la cerere";
-
-  const lines = [
-    `# ${product.data.name}`,
-    "",
-    `- Breadcrumb: Home / ${categoryName} / ${product.data.name}`,
-    `- Categorie: ${categoryName}`,
-    ...(product.data.specs ?? []).map((spec: string) => `- ${spec}`),
-    `- Preț: ${priceLine}`,
-    `- ${WHOLESALE_NOTE}`,
-    `- Stoc: ${product.data.outOfStock ? "epuizat momentan" : "disponibil"}`,
-    `- Pagina produsului: ${productUrl(product.data.slug)}`,
-    "",
-    "## Descriere",
-    "",
-    product.body.trim(),
-    "",
-    "## Contact",
-    "",
-    `${company.name}`,
-    `Telefon: ${company.phone}`,
-    `Adresă: ${company.address}`,
-    `Hartă: ${company.map}`,
-    "",
-  ];
-
-  return lines.join("\n");
-};
+  `${company.site}/${encodeURIComponent(slug)}/`;
 
 export const buildIndexMarkdown = (
   products: any[],
