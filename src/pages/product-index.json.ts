@@ -1,12 +1,26 @@
+// The product feed for scripts and agents, at /product-index.json.
+// public/webmcp.js reads it. Add fields, but do not rename a field.
+
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { categoryFeedUrls } from "../lib/categories";
-import { LEGUME_DESCRIPTION, LEGUME_H1 } from "../lib/legume";
+import { ASSUMPTIONS, COMPANY } from "../lib/company";
+import { SITE_URL, categoryFeedUrls, productPath } from "../lib/categories";
+import {
+  GUIDE_DESCRIPTION,
+  GUIDE_H1,
+  GUIDE_PATH,
+  LEGUME_DESCRIPTION,
+  LEGUME_H1,
+  LEGUME_PATH,
+} from "../lib/legume";
 import { WHOLESALE_NOTE, formatPrice } from "../lib/pricing";
 
 export const prerender = true;
 
-const SITE = "https://saci.md";
+const SITE = SITE_URL;
+
+// "/ghid/x/" becomes "https://saci.md/ghid/x.md".
+const markdownUrl = (path: string) => `${SITE}${path.replace(/\/$/, "")}.md`;
 
 export const GET: APIRoute = async () => {
   const [products, categories] = await Promise.all([
@@ -19,34 +33,60 @@ export const GET: APIRoute = async () => {
 
   const data = {
     company: {
-      name: "Sim Construct Grup S.R.L.",
+      name: COMPANY.legalName,
       site: SITE,
-      phone: "+37369149730",
-      phoneDisplay: "069 149 730",
-      address: "str. Nicolae Dimo 17/1, Chișinău, Republica Moldova",
-      map: "https://maps.app.goo.gl/GAWu84AruE7GSy628",
+      phone: COMPANY.telHref.replace("tel:", ""),
+      phoneDisplay: COMPANY.phoneDisplay,
+      address: `${COMPANY.address}, ${COMPANY.country}`,
+      map: COMPANY.mapUrl,
+      openingHours: ASSUMPTIONS.openingHours?.label ?? null,
+      delivery: ASSUMPTIONS.delivery,
     },
-    categories: categories.map((category) => ({
-      name: category.data.name,
-      ...categoryFeedUrls(category.filePath ?? "", category.data.name),
-      productCount: products.filter((p) =>
-        category.filePath.includes(p.data.categoryPath),
-      ).length,
-    })),
+    // A category without products is not in the feed.
+    categories: categories
+      .map((category) => ({
+        name: category.data.name,
+        ...categoryFeedUrls(category.filePath ?? "", category.data.name),
+        productCount: products.filter((p) =>
+          category.filePath.includes(p.data.categoryPath),
+        ).length,
+      }))
+      .filter((category) => category.productCount > 0),
     pages: [
       {
         name: LEGUME_H1,
-        url: `${SITE}/saci-pentru-legume/`,
-        markdownUrl: `${SITE}/saci-pentru-legume.md`,
+        url: `${SITE}${LEGUME_PATH}`,
+        markdownUrl: markdownUrl(LEGUME_PATH),
         description: LEGUME_DESCRIPTION,
+      },
+      {
+        name: GUIDE_H1,
+        url: `${SITE}${GUIDE_PATH}`,
+        markdownUrl: markdownUrl(GUIDE_PATH),
+        description: GUIDE_DESCRIPTION,
+      },
+      {
+        name: "Contact",
+        url: `${SITE}/contact/`,
+        markdownUrl: `${SITE}/contact.md`,
+      },
+      {
+        name: "Despre noi",
+        url: `${SITE}/despre-noi/`,
+        markdownUrl: `${SITE}/despre-noi.md`,
       },
     ],
     products: products.map((product) => ({
       name: product.data.name,
       slug: product.data.slug,
-      url: `${SITE}/${encodeURIComponent(product.data.slug)}`,
+      url: `${SITE}${productPath(product.data.slug)}`,
       markdownUrl: `${SITE}/${encodeURIComponent(product.data.slug)}.md`,
       category: categoryName(product.data.categoryPath),
+      size: product.data.size ?? null,
+      capacityKg: product.data.capacityKg ?? null,
+      material: product.data.material ?? null,
+      pack: product.data.pack ?? null,
+      thicknessMicrons: product.data.thicknessMicrons ?? null,
       specs: product.data.specs ?? [],
       description: product.body.trim(),
       image: product.data.imgSrc,

@@ -6,19 +6,32 @@ type Category = {
   };
 };
 
+export type CategoryFaq = {
+  question: string;
+  answer: string;
+};
+
 export type CategoryPage = {
   slug: string;
   categoryPath: string;
   title: string;
   description: string;
   h1: string;
+  // The direct answer below the h1: what the sacks are and which sizes exist.
+  intro: string;
+  // The advice text below the product grid.
   paragraphs: string[];
+  // Questions with an answer that the product texts give.
+  faq: CategoryFaq[];
 };
 
 export const SITE_URL = "https://saci.md";
 
 // One landing page per main category, at /categorie/<slug>/.
 // The other categories stay as anchors on the home page.
+// Each claim about a product comes from the text of that product in
+// content/products/. The page adds the address, the hours and the delivery
+// from src/lib/company.ts. Do not write those facts here.
 export const CATEGORY_PAGES: CategoryPage[] = [
   {
     slug: "polipropilena",
@@ -27,11 +40,29 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     description:
       "Saci din polipropilenă (rafie) pentru cartofi, cereale, făină și zahăr. Mărimi de la 35x65 la 100x150 cm. Depozit în Chișinău, livrare în Moldova.",
     h1: "Saci din polipropilenă (rafie) în Chișinău",
+    intro:
+      "Sacii din polipropilenă, numiți și saci de rafie, sunt saci țesuți din fire de polipropilenă. Mărimile sunt de la 35 × 65 cm la 100 × 150 cm. Un sac de 50 × 80 cm ține 20–30 kg, iar sacul de 60 × 110 cm ține 60 kg.",
     paragraphs: [
-      "Sacii din polipropilenă se mai numesc saci de rafie. Firele de polipropilenă sunt țesute într-o pânză densă și rezistentă. Sacul are fundul cusut și gura deschisă. Sacii sunt ușor de umplut, de legat și de stivuit.",
-      "Folosiți acești saci pentru cartofi, ceapă, morcov, cereale, porumb, făină, zahăr și furaje. Ei sunt potriviți și pentru nisip, pământ și resturi din construcții. Țesătura rezistă la greutate și la razele solare.",
-      "Avem saci în mai multe mărimi: 35x65, 50x80, 50x90, 50x100, 55x100, 55x105, 60x110 și 100x150 cm. Un sac de 50x80 cm ține 20–30 kg. Sacul de 100x150 cm este pentru produse voluminoase.",
-      "Vindem sacii cu bucata și angro. Ridicați comanda de la depozitul din Chișinău, str. Nicolae Dimo 17/1, sau cereți livrare în Chișinău și în Moldova. Sunați la 069 149 730 pentru preț și stoc.",
+      "Alegeți mărimea după greutatea pe care o puneți într-un sac. Sacul de 50 × 80 cm ține 20–30 kg. Sacul de 50 × 90 cm ține aproximativ 35 kg, iar sacul de 50 × 100 cm ține 40 kg. Sacii de 55 × 100 cm și de 55 × 105 cm țin până la 50 kg. Sacul de 60 × 110 cm ține 60 kg.",
+      "Alegeți apoi sacul după produs. Sacul de 50 × 90 cm este potrivit pentru cereale. Sacul de 55 × 100 cm este pentru produse pulverulente sau granulare: zahăr, orez, făină, cereale, sare, îngrășăminte, var, ciment, nisip și furaje. Sacul de 60 × 110 cm este pentru produse chimice, de exemplu îngrășăminte, ciment și uree. Sacul de 100 × 150 cm este pentru produse voluminoase.",
+      "Sacul de 50 × 80 cm este țesut din fire cu grosimea de 600–1200 den și este sigilat la un capăt. Sacul de 50 × 100 cm rezistă la apă și la lumină. Sacul de 100 × 150 cm are o țesătură de înaltă densitate și rezistă la expunerea prelungită la razele solare.",
+      "Sacul de 50 × 100 cm se livrează în seturi de 100 de bucăți. Sacul de 60 × 110 cm se vinde în seturi de 500 de bucăți.",
+    ],
+    faq: [
+      {
+        question: "Câte kilograme ține un sac de rafie de 50 × 80 cm?",
+        answer: "Sacul din polipropilenă de 50 × 80 cm ține 20–30 kg.",
+      },
+      {
+        question: "Ce sac din polipropilenă aleg pentru 50 kg?",
+        answer:
+          "Sacul de 55 × 105 cm are capacitatea de 50 kg. Sacul de 55 × 100 cm ține 45–50 kg.",
+      },
+      {
+        question: "Pot să folosesc sacii din polipropilenă de mai multe ori?",
+        answer:
+          "Sacul de 50 × 90 cm are o durabilitate ridicată și se poate reutiliza pe termen lung. Sacul de 50 × 100 cm se poate recicla după curățare.",
+      },
     ],
   },
   {
@@ -41,11 +72,27 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     description:
       "Saci din plasă pentru cartofi, ceapă, morcov și fructe. Mărimi 30x34, 40x58 și 52x72 cm, pentru 7–35 kg. Depozit în Chișinău, livrare în Moldova.",
     h1: "Saci din plasă pentru legume și fructe în Chișinău",
+    intro:
+      "Sacii din plasă sunt saci pentru legume și fructe. Plasa lasă aerul să circule și arată conținutul sacului. Avem trei mărimi: 30 × 34 cm pentru aproximativ 7 kg, 40 × 58 cm pentru aproximativ 20 kg și 52 × 72 cm pentru aproximativ 35 kg.",
     paragraphs: [
-      "Sacii din plasă sunt pentru legume și fructe. Plasa rară lasă aerul să circule. Astfel legumele rămân proaspete mai mult timp. Cumpărătorul vede clar ce este în sac.",
-      "Folosiți sacii din plasă pentru cartofi, ceapă, morcov, ardei gras, varză și fructe. Sacul se leagă ușor la gură cu un șnur. Plasa de tip rașchel este rezistentă și ușor de manevrat. Culorile vii pun în valoare produsele la piață și în magazin.",
-      "Avem trei mărimi. Sacul de 30x34 cm ține aproximativ 7 kg. Sacul de 40x58 cm ține aproximativ 20 kg. Sacul de 52x72 cm ține aproximativ 35 kg. Alegeți mărimea după produs și după greutatea pe care o vindeți.",
-      "Vindem sacii din plasă cu bucata și angro, pentru fermieri și depozite de legume. Ridicați comanda de la depozitul din Chișinău, str. Nicolae Dimo 17/1, sau cereți livrare în Chișinău și în Moldova. Sunați la 069 149 730 pentru preț și stoc.",
+      "Alegeți mărimea după greutatea pe care o puneți într-un sac. Sacul de 30 × 34 cm este pentru aproximativ 7 kg de legume, de exemplu cartofi, ardei gras, ceapă și morcov, sau de fructe. Sacul de 40 × 58 cm ține aproximativ 20 kg. Sacul de 52 × 72 cm ține aproximativ 35 kg.",
+      "Plasa permite circulația aerului. Aceasta menține prospețimea produselor. Plasa rară a sacului de 30 × 34 cm arată clar conținutul.",
+      "Sacii de 40 × 58 cm și de 52 × 72 cm sunt din material plastic de tip rașchel. Sacul de 40 × 58 cm are un șnur de legare la gură și se manevrează ușor. Acest sac are culori vii, care pun în valoare fructele și legumele.",
+    ],
+    faq: [
+      {
+        question: "Ce sac din plasă ține 20 kg?",
+        answer: "Sacul din plasă de 40 × 58 cm ține aproximativ 20 kg.",
+      },
+      {
+        question: "De ce se țin legumele în saci din plasă?",
+        answer:
+          "Plasa permite circulația aerului. Aceasta menține prospețimea produselor. Conținutul se vede clar prin plasa rară.",
+      },
+      {
+        question: "Cum se închide un sac din plasă?",
+        answer: "Sacul de 40 × 58 cm are un șnur de legare la gură.",
+      },
     ],
   },
   {
@@ -53,13 +100,27 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     categoryPath: "content/categories/Polietilena.md",
     title: "Saci din polietilenă pentru construcții, Chișinău | Saci.md",
     description:
-      "Saci din polietilenă pentru nisip, pietriș, resturi din construcții și uz gospodăresc. Mărimi de la 32x62 la 50x92 cm. Depozit în Chișinău.",
+      "Saci din polietilenă pentru nisip, pietriș și uz gospodăresc. Mărimi de la 32x62 la 50x92 cm, pentru 18–40 kg. Depozit în Chișinău, livrare în Moldova.",
     h1: "Saci din polietilenă în Chișinău",
+    intro:
+      "Sacii din polietilenă sunt saci din folie pentru pietriș, nisip și produse de uz gospodăresc. Mărimile sunt de la 32 × 62 cm la 50 × 92 cm. Sacii țin de la 18–20 kg până la 30–40 kg, în funcție de mărime.",
     paragraphs: [
-      "Sacii din polietilenă sunt făcuți dintr-o folie densă de plastic. Ei nu lasă să treacă apa și praful. Sunt potriviți pentru materiale grele și murdare.",
-      "Folosiți acești saci pentru nisip, pietriș, pământ și resturi din construcții. Ei sunt buni și pentru gunoi, pentru depozitare și pentru mutări. În gospodărie țin lucrurile curate și uscate.",
-      "Avem saci în mărimile 32x62, 35x65, 38x68, 43x70, 50x80 și 50x92 cm. Sacii mici țin 18–20 kg. Sacul de 50x80 cm vine în două grosimi, 80 și 120 microni, și ține până la 30 kg.",
-      "Vindem sacii cu bucata și angro, pentru firme de construcții și pentru clienți privați. Ridicați comanda de la depozitul din Chișinău, str. Nicolae Dimo 17/1, sau cereți livrare în Chișinău și în Moldova. Sunați la 069 149 730 pentru preț și stoc.",
+      "Sacii de 32 × 62, 35 × 65, 38 × 68 și 43 × 70 cm sunt pentru ambalarea, depozitarea și transportul materialelor ca pietrișul și nisipul. Capacitatea crește cu mărimea: 18–20 kg, 20–22 kg, 22–25 kg și 25 kg.",
+      "Sacii de 50 × 80 cm și de 50 × 92 cm sunt pentru transportul și depozitarea produselor de uz gospodăresc. Sacul de 50 × 80 cm are două grosimi. Sacul de 80 de microni ține aproximativ 25 kg și are culoare fumurie. Sacul de 120 de microni ține până la 30 kg.",
+      "Sacul de 50 × 92 cm este din polietilenă groasă și ține aproximativ 30–40 kg. Alegeți mărimea după greutatea materialului. La mărimea de 50 × 80 cm, sacul cu folia mai groasă ține o greutate mai mare.",
+    ],
+    faq: [
+      {
+        question:
+          "Ce diferență este între sacii de 50 × 80 cm de 80 și de 120 de microni?",
+        answer:
+          "Sacul de 80 de microni ține aproximativ 25 kg și are culoare fumurie. Sacul de 120 de microni ține până la 30 kg.",
+      },
+      {
+        question: "Ce sac din polietilenă aleg pentru nisip sau pietriș?",
+        answer:
+          "Sacii de 32 × 62, 35 × 65, 38 × 68 și 43 × 70 cm sunt pentru pietriș și nisip. Ei țin de la 18–20 kg până la 25 kg.",
+      },
     ],
   },
   {
@@ -69,11 +130,30 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     description:
       "Saci Big Bag din polipropilenă cu 4 mânere, pentru nisip, cereale și deșeuri în vrac. Capacitate de 500 kg până la 1 tonă. Depozit în Chișinău.",
     h1: "Saci Big Bag în Chișinău",
+    intro:
+      "Sacii Big Bag sunt containere flexibile din polipropilenă, cu 4 mânere, pentru transportul și depozitarea produselor în vrac. Sacii de 90 × 90 × 90 cm și de 90 × 90 × 110 cm țin aproximativ 500 kg. Sacii de 90 × 90 × 160 cm și de 75 × 110 × 240 cm țin aproximativ 1 tonă.",
     paragraphs: [
-      "Sacii Big Bag sunt containere flexibile din polipropilenă țesută. Fiecare sac are 4 mânere pentru ridicare. Fundul este plat. Unele modele au un tub de încărcare sus și un tub de descărcare jos.",
-      "Folosiți sacii Big Bag pentru transportul și depozitarea produselor în vrac. Ei sunt potriviți pentru cereale, nisip, pământ și materiale de construcție. Ei sunt buni și pentru deșeuri textile, metalice, din lemn și din plastic.",
-      "Avem mărimile 90x90x90, 90x90x110, 90x90x160 și 75x110x240 cm. Un sac de 90x90x110 cm ține aproximativ 500 kg. Sacii de 90x90x160 și 75x110x240 cm țin aproximativ 1 tonă. Sacul de 75x110x240 cm are mărimea potrivită pentru europalet.",
-      "Vindem sacii Big Bag cu bucata și angro, pentru ferme, depozite și firme de construcții. Ridicați comanda de la depozitul din Chișinău, str. Nicolae Dimo 17/1, sau cereți livrare în Chișinău și în Moldova. Sunați la 069 149 730 pentru preț și stoc.",
+      "Alegeți mărimea după greutatea și după volumul produsului. Capacitatea depinde de tipul încărcăturii.",
+      "Construcția este diferită de la un model la altul. Sacul de 90 × 90 × 90 cm are fund plan și fustă la gură. Sacul de 90 × 90 × 110 cm are fund plan și gura deschisă, fără deschidere separată pentru încărcare sau descărcare. Sacul de 75 × 110 × 240 cm are un tub de încărcare la gură, care se poate închide, și un tub de descărcare la fund.",
+      "Sacul de 75 × 110 × 240 cm are dimensiuni speciale pentru europaleți. El este din polipropilenă ranforsată și se poate folosi de mai multe ori.",
+      "Sacii Big Bag se folosesc pentru materiale de construcție, de exemplu nisip, pietriș, pământ, ciment și var. Se folosesc și pentru produse alimentare, de exemplu făină, zahăr, cereale și semințe, și pentru deșeuri lemnoase, metalice și plastice. Pagina fiecărui produs arată utilizările lui. Prețul este per bucată.",
+    ],
+    faq: [
+      {
+        question: "Câte kilograme ține un sac Big Bag?",
+        answer:
+          "Depinde de mărime. Sacii de 90 × 90 × 90 cm și de 90 × 90 × 110 cm țin aproximativ 500 kg. Sacii de 90 × 90 × 160 cm și de 75 × 110 × 240 cm țin aproximativ 1 tonă.",
+      },
+      {
+        question: "Ce sac Big Bag are tub de încărcare și tub de descărcare?",
+        answer:
+          "Sacul de 75 × 110 × 240 cm are un tub de încărcare la gură, care se poate închide, și un tub de descărcare la fund.",
+      },
+      {
+        question: "Ce sac Big Bag este făcut pentru europalet?",
+        answer:
+          "Sacul de 75 × 110 × 240 cm are dimensiuni speciale pentru europaleți.",
+      },
     ],
   },
 ];
@@ -98,7 +178,7 @@ export function categoryHref(categoryFile: string, categoryName: string): string
     categoryFile.includes(candidate.categoryPath),
   );
 
-  return page ? categoryPagePath(page.slug) : `#${categoryName}`;
+  return page ? categoryPagePath(page.slug) : `/#${categoryAnchor(categoryName)}`;
 }
 
 // Absolute URLs of a category for the machine feeds.
@@ -111,12 +191,23 @@ export function categoryFeedUrls(
     (candidate) => candidate.categoryPath === categoryFile,
   );
 
-  if (!page) return { url: `${SITE_URL}/#${categoryName}`, markdownUrl: null };
+  if (!page) return { url: `${SITE_URL}/#${categoryAnchor(categoryName)}`, markdownUrl: null };
 
   return {
     url: `${SITE_URL}${categoryPagePath(page.slug)}`,
     markdownUrl: `${SITE_URL}/categorie/${page.slug}.md`,
   };
+}
+
+// The id of the home page section of a category that has no page.
+// The home page makes the same id from the category name.
+export function categoryAnchor(categoryName: string): string {
+  return categoryName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export function categoryPagePath(slug: string): string {
