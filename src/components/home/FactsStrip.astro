@@ -1,0 +1,59 @@
+---
+// The row of company facts below the hero: where, delivery, phone, hours.
+// The facts come from company.ts through home/content.ts.
+
+import Icon from "../Icon.astro";
+import { HOME_FACTS } from "./content";
+---
+
+<section class="border-b border-line bg-white" aria-label="Informații despre comandă">
+  <ul class="container-page grid gap-x-6 gap-y-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
+    {HOME_FACTS.map((fact) => (
+      <li class="flex items-start gap-3">
+        <span class="fact-icon">
+          <Icon name={fact.icon} size={20} />
+        </span>
+
+        <div class="flex flex-col">
+          <span class="font-bold text-ink">{fact.title}</span>
+          {fact.href ? (
+            <a href={fact.href} class="fact-link">{fact.text}</a>
+          ) : (
+            <span class="text-sm text-ink-soft">{fact.text}</span>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .fact-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--color-brand-tint);
+    color: var(--color-brand-dark);
+  }
+
+  /* The link has a tall tap area. */
+  .fact-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.5rem;
+    color: var(--color-brand-dark);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .fact-link:hover {
+    color: var(--color-brand-deep);
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+// The page for an address that does not exist. It helps the visitor to
+// continue: the categories, the page for vegetables, the home page, the phone.
+// Search engines must not index it: the head gets a robots noindex tag.
+
+import Layout from "../layouts/Layout.astro";
+import CallButton from "../components/CallButton.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import { SITE_URL } from "../lib/categories";
+import { CATEGORY_LINKS, CONTACT_LINK, LEGUME_LINK } from "../lib/navigation";
+
+const LINKS = [
+  ...CATEGORY_LINKS.map((link) => ({ ...link, label: `Saci: ${link.label}` })),
+  LEGUME_LINK,
+  CONTACT_LINK,
+];
+---
+
+<Layout
+  title="Pagina nu a fost găsită | Saci.md"
+  description="Pagina pe care o căutați nu există. Vedeți catalogul de saci sau sunați-ne pentru ajutor."
+  canonical={`${SITE_URL}/404/`}
+>
+  <meta slot="head" name="robots" content="noindex" />
+
+  <section class="section-y bg-white">
+    <div class="container-page flex flex-col gap-8">
+      <SectionHeading
+        tag="h1"
+        eyebrow="Eroare 404"
+        title="Pagina nu a fost găsită"
+        lead="Adresa este greșită sau pagina a fost mutată. Alegeți una dintre paginile de mai jos."
+      />
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href="/" class="btn btn-lg btn-primary">Pagina principală</a>
+        <a href="/#catalog" class="btn btn-lg btn-secondary">Catalog de saci</a>
+      </div>
+
+      <nav aria-label="Pagini utile">
+        <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {LINKS.map((link) => (
+            <li>
+              <a href={link.href} class="card card-link flex min-h-14 items-center px-4 py-3 font-bold text-ink no-underline">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="flex flex-col gap-3">
+        <p class="text-lead">Nu găsiți sacul potrivit? Sunați-ne.</p>
+        <div>
+          <CallButton size="lg" label="Sunați" variant="secondary" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

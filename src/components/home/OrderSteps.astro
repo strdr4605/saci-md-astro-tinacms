@@ -1,0 +1,46 @@
+---
+// The three steps of an order: call, agree, collect or get delivery.
+
+import CallButton from "../CallButton.astro";
+import SectionHeading from "../SectionHeading.astro";
+import { ORDER_STEPS } from "./content";
+---
+
+<section class="section-y bg-brand-tint" aria-labelledby="cum-comandati">
+  <div class="container-page flex flex-col gap-6">
+    <SectionHeading id="cum-comandati" title="Cum comandați" />
+
+    <ol class="grid gap-4 md:grid-cols-3">
+      {ORDER_STEPS.map((step, index) => (
+        <li class="card flex gap-4 p-5">
+          <span class="step-number" aria-hidden="true">{index + 1}</span>
+
+          <div class="flex flex-col gap-1">
+            <h3 class="heading-3">{step.title}</h3>
+            <p class="text-ink-soft">{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div>
+      <CallButton size="lg" label="Sunați" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .step-number {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--color-brand-dark);
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+</style>

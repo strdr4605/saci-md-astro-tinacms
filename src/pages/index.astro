@@ -1,19 +1,69 @@
 ---
-import CategoriesNavigation from "../components/CategoriesNavigation.astro";
-import Categories from "../components/Categories.astro";
-import Map from "../components/Map.astro";
-import Layout from "../layouts/Layout.astro";
-import Hero from "../components/Hero.astro";
+// The home page: what we sell, where, how to order, and the full catalog.
+// The text and the data are in components/home/content.ts. The Markdown twin
+// (index.md.ts) reads the same file.
 
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import Categories from "../components/Categories.astro";
+import ContactCta from "../components/ContactCta.astro";
+import Hero from "../components/Hero.astro";
+import Map from "../components/Map.astro";
+import Answers from "../components/home/Answers.astro";
+import FactsStrip from "../components/home/FactsStrip.astro";
+import OrderSteps from "../components/home/OrderSteps.astro";
+import UseTiles from "../components/home/UseTiles.astro";
+import WeightFinder from "../components/home/WeightFinder.astro";
+import { HOME_FAQ, buildCatalog, buildWeightRows } from "../components/home/content";
+import { SITE_URL, productPath } from "../lib/categories";
+
+const catalog = buildCatalog(
+  await getCollection("products"),
+  await getCollection("categories"),
+);
+
+const weightRows = buildWeightRows(catalog, productPath);
+
+const catalogProducts = catalog.flatMap((group) => group.products);
+
+// Layout writes Organization, LocalBusiness and WebSite. The page adds the
+// list of products and the questions that the visitor sees on the page.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "@id": `${SITE_URL}/#products`,
+      name: "Catalog de saci",
+      numberOfItems: catalogProducts.length,
+      itemListElement: catalogProducts.map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: product.name,
+        url: `${SITE_URL}${productPath(product.slug)}`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: HOME_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+};
 ---
 
-<Layout>
-  <div>
-    <Hero />
-  </div>
-  <div class="flex flex-col gap-12">
-    <CategoriesNavigation />
-    <Categories />
-    <Map />
-  </div>
+<Layout jsonLd={jsonLd}>
+  <Hero />
+  <FactsStrip />
+  <UseTiles />
+  <WeightFinder rows={weightRows} />
+  <Categories groups={catalog} />
+  <OrderSteps />
+  <Answers />
+  <ContactCta />
+  <Map />
 </Layout>

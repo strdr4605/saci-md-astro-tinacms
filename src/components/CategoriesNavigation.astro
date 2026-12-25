@@ -1,89 +1,68 @@
 ---
-import { categoryHref, selectCategories } from "../lib/categories";
-import IMAGE_SIZES from "../lib/image-sizes.json";
+// The links to the categories, above the catalog of the home page.
+// A category with its own page links to that page. A category without a page
+// links to its section of the catalog.
+// One list for all screen widths: two columns on a phone, one row from 768 px.
 
-const allCategories = selectCategories(
-  Object.values(
-    import.meta.glob("../../content/categories/*.md", { eager: true }),
-  ) as any[],
-);
+import Icon from "./Icon.astro";
+import { countLabel, type CatalogGroup } from "./home/content";
 
-const allProducts = Object.values(
-  import.meta.glob("../../content/products/*.md", { eager: true }),
-);
+interface Props {
+  groups: CatalogGroup[];
+}
 
-// Map categories to a product for preview in the navigation
-const categoriesWithPreview = allCategories
-  .map((category: any) => {
-    const product = allProducts.find((p: any) =>
-      category.file.includes(p.frontmatter.categoryPath),
-    );
-
-    if (!product) return null;
-
-    return {
-      category,
-      product,
-      href: categoryHref(category.file, category.frontmatter.name),
-    };
-  })
-  .filter(Boolean);
+const { groups } = Astro.props;
 ---
 
-{categoriesWithPreview.length > 0 && (
-  <nav id="categories-nav" class="mt-16">
+<nav id="categories-nav" aria-label="Categorii de produse">
+  <ul class="categories-list">
+    {groups.map((group) => (
+      <li>
+        <a href={group.pageHref ?? `#${group.anchor}`} class="category-link card card-link">
+          <span class="flex flex-col">
+            <span class="font-bold text-ink">{group.name}</span>
+            <span class="text-sm text-ink-muted">{countLabel(group.products.length)}</span>
+          </span>
+          <Icon name="arrow" size={18} class="shrink-0 text-brand-dark" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
 
-    {<!-- Mobile scrollable navigation (visible on small screens) -->}
-    <div class="relative overflow-x-auto pb-2 md:hidden">
-      <ul class="flex gap-4 px-4 whitespace-nowrap">
-        {categoriesWithPreview.map(({ category, product, href }: any) => (
-          <li class="flex-shrink-0">
-            <a href={href}>
-              <div class="flex w-40 flex-col items-center">
-                <div class="flex aspect-square w-full items-center justify-center rounded-xl border border-neutral-200 bg-white p-3 transition hover:border-brand">
-                  <img
-                    src={product.frontmatter.imgSrc}
-                    alt={product.frontmatter.name}
-                    class="h-full w-full object-contain"
-                    loading="lazy"
-                    width={IMAGE_SIZES[product.frontmatter.imgSrc]?.[0]}
-                    height={IMAGE_SIZES[product.frontmatter.imgSrc]?.[1]}
-                  />
-                </div>
-                <span class="uppercase mt-3 text-center text-sm font-medium">
-                  {category.frontmatter.name}
-                </span>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+<style>
+  .categories-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-    {/* Desktop grid */}
-    <ul class="hidden justify-center gap-4 sm:flex">
-      {categoriesWithPreview.map(({ category, product, href }: any) => (
-        <li class="flex flex-1">
-          <a class="flex flex-1" href={href}>
-            <div class="flex w-full flex-col items-center">
-              <div class="flex aspect-square w-full items-center justify-center rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-brand">
-                <img
-                  src={product.frontmatter.imgSrc}
-                  alt={product.frontmatter.name}
-                  class="h-full w-full object-contain"
-                  loading="lazy"
-                  width={IMAGE_SIZES[product.frontmatter.imgSrc]?.[0]}
-                  height={IMAGE_SIZES[product.frontmatter.imgSrc]?.[1]}
-                />
-              </div>
-              <span class="uppercase mt-3 text-center font-medium">
-                {category.frontmatter.name}
-              </span>
-            </div>
-          </a>
-        </li>
-      ))}
-    </ul>
+  .category-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+  }
 
-  </nav>
-)}
+  /* An odd number of links in two columns: the last link takes the full row. */
+  @media (max-width: 767px) {
+    .categories-list li:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .categories-list {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+</style>
