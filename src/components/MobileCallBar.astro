@@ -1,0 +1,36 @@
+---
+// The fixed bar at the bottom of a small screen: call and location.
+// Layout.astro renders it one time and adds the bottom padding to the body.
+
+import { COMPANY } from "../lib/company";
+import Icon from "./Icon.astro";
+---
+
+<aside
+  aria-label="Contact rapid"
+  class="mobile-call-bar fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white shadow-bar md:hidden"
+>
+  <div class="container-page flex gap-2 py-2">
+    <a href={COMPANY.telHref} class="btn btn-primary flex-1">
+      <Icon name="phone" size={18} />
+      <span>Sunați: {COMPANY.phoneDisplay}</span>
+    </a>
+    <a
+      href={COMPANY.mapUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn-secondary"
+      aria-label="Locație pe hartă"
+    >
+      <Icon name="pin" size={18} />
+      <span class="max-[359px]:hidden">Locație</span>
+    </a>
+  </div>
+</aside>
+
+<style>
+  /* Keep the bar above the home indicator of a phone. */
+  .mobile-call-bar {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+</style>

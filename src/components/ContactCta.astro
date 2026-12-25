@@ -1,0 +1,74 @@
+---
+// The dark band that asks the visitor to call: phone, address, hours.
+// Put it between page sections, outside the page container. It has full width.
+// Usage:
+//   <ContactCta />
+//   <ContactCta title="Aveți nevoie de o cantitate mare?" text="Sunați pentru o ofertă angro." />
+
+import { ASSUMPTIONS, COMPANY } from "../lib/company";
+import CallButton from "./CallButton.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  title?: string;
+  text?: string;
+  // The heading level of the title.
+  tag?: "h2" | "h3";
+  class?: string;
+}
+
+const {
+  title = "Comandați prin telefon",
+  text = "Spuneți-ne mărimea și cantitatea. Vă comunicăm prețul și stocul.",
+  tag: Tag = "h2",
+  class: className = "",
+} = Astro.props;
+
+const hours = ASSUMPTIONS.openingHours;
+---
+
+<section class:list={["contact-cta bg-night text-white", className]}>
+  <div class="container-page flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:py-12">
+    <div class="flex max-w-2xl flex-col gap-3">
+      <Tag class="heading-2 text-white">{title}</Tag>
+      <p class="text-lg text-white/85">{text}</p>
+
+      <ul class="flex flex-col gap-x-6 gap-y-2 text-white/85 sm:flex-row sm:flex-wrap">
+        <li class="flex items-center gap-2">
+          <Icon name="pin" size={18} class="shrink-0 text-brand" />
+          <span>{COMPANY.address}</span>
+        </li>
+        {hours && (
+          <li class="flex items-center gap-2">
+            <Icon name="clock" size={18} class="shrink-0 text-brand" />
+            <span>{hours.label}</span>
+          </li>
+        )}
+      </ul>
+    </div>
+
+    <div class="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+      <CallButton size="lg" variant="inverse" label="Sunați" />
+      <a
+        href={COMPANY.mapUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-lg btn-outline-inverse"
+      >
+        <Icon name="pin" size={20} />
+        <span>Locație</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The focus ring must be visible on the dark background. */
+  .contact-cta :global(a:focus-visible) {
+    outline-color: #fff;
+  }
+
+  .contact-cta :global(.heading-2) {
+    color: #fff;
+  }
+</style>

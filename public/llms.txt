@@ -1,174 +1,104 @@
-# llms.txt - Informații pentru asistenți AI despre saci.md
+# saci.md
 
-## Despre noi
+> saci.md este catalogul online al companiei Sim Construct Grup S.R.L. din Chișinău, Republica Moldova. Compania produce și comercializează saci și ambalaje: saci de rafie (polipropilenă), saci din plasă, saci din polietilenă, saci Big Bag, plasă tubulară și folie stretch. Site-ul nu are coș de cumpărări: comenzile se fac la telefon, la 069 149 730.
 
-**saci.md** este catalogul online al companiei **Sim Construct Grup S.R.L.**, o companie moldoveană specializată în producerea și comercializarea sacilor și ambalajelor.
+Faptele din acest fișier sunt aceleași ca pe paginile site-ului. Pentru preț și stoc, sursa este telefonul companiei: 069 149 730.
 
-- **Website**: https://saci.md
-- **Catalog în Markdown**: https://saci.md/index.md (fiecare produs are varianta `/<slug>.md`)
-- **Skills pentru agenți**: https://saci.md/.well-known/agent-skills/index.json
-- **Companie**: Sim Construct Grup S.R.L.
-- **Telefon**: +373 69 149 730
-- **Adresă**: str. Nicolae Dimo 17/1, Chișinău, Republica Moldova
+## Date de bază
 
-**Descriere principală**: Saci albi din polipropilenă pentru cereale, zahăr, făină, mărfuri industriale, mărfuri de uz gospodăresc și polietilenă pentru gunoi și material de construcții.
+- Companie: Sim Construct Grup S.R.L.
+- Telefon: 069 149 730 (format internațional: +373 69 149 730)
+- Adresă (depozit): str. Nicolae Dimo 17/1, Chișinău, Republica Moldova
+- Hartă: https://maps.app.goo.gl/GAWu84AruE7GSy628
+- Program: Luni–Vineri, 09:00–18:00
+- Livrare: Livrare în Chișinău și în Republica Moldova; costul și termenul se stabilesc la telefon.
+- Ridicare: clientul poate ridica comanda de la depozit.
+- Cum se comandă: clientul sună și spune produsul, mărimea, cantitatea și locul de livrare. Compania confirmă prețul și stocul la telefon.
+- Preț: Prețul depinde de mărime și de cantitate. Sunați la 069 149 730. Produsele au mențiunea „Preț la cerere”. Prețul angro se discută individual.
+- Mod de vânzare: depinde de produs. Sacii de polipropilenă de 50x100 cm se vând în seturi de 100 de bucăți, iar cei de 60x110 cm în seturi de 500 de bucăți. Pentru celelalte produse, modul de vânzare se confirmă la telefon.
 
-Compania oferă o gamă largă de saci și soluții de ambalare pentru diverse industrii: construcții, agricultură și uz casnic.
+## Răspunsuri directe
 
----
+- Ce sac se alege pentru aproximativ 25 kg de cartofi? Sacul de rafie (polipropilenă) de 50x80 cm, care ține 20–30 kg. Pentru un sac aerisit: sacul din plasă de 52x72 cm, care ține aproximativ 35 kg. Sacul din plasă de 40x58 cm ține aproximativ 20 kg.
+- Ce diferență este între plasă și rafie? Sacul din plasă are ochiuri: aerul circulă și marfa se vede. Sacul de rafie este țesut din fire de polipropilenă și se folosește pentru cantități mari.
+- Sacii din polietilenă sunt pentru legume? Nu. Sunt pentru nisip, pietriș, materiale de construcții și gunoi.
+- Cât ține un sac Big Bag? Aproximativ 500 kg sau aproximativ 1 tonă, după mărime. Vedeți lista de mai jos.
+- Cât costă sacii? Prețul depinde de mărime și de cantitate. Sunați la 069 149 730.
 
-## Cum caută clienții (Search Terms / Query Patterns)
+## Mărimi și capacități
 
-Clienții caută adesea folosind termeni simplificați:
-- "saci" sau "saci de vânzare"
-- "saci albi" (în special pentru zahăr, cereale, făină)
-- "saci pentru zahăr" sau "saci zahăr"
-- "saci pentru cereale" sau "saci cereale"
-- "saci pentru făină" sau "saci făină"
-- "saci pentru orez" sau "saci orez"
-- "saci rafie" sau "saci rafie de vânzare"
-- "saci grâu" / "saci porumb"
-- "saci agricultural" / "saci agricultura"
-- "saci ambalare" / "saci de ambalat"
-- "saci 50x80" / "saci 50x90" (dimensiuni)
-- "big bags Moldova"
-- "saci constructii" / "saci nisip"
+Capacitățile sunt aproximative. Mărimile sunt în centimetri.
 
----
+### Saci din plasă
 
-## Produse
+- 30x34: aprox. 7 kg
+- 40x58: aprox. 20 kg
+- 52x72: aprox. 35 kg
 
-Catalogul conține 6 categorii principale de produse:
+Pentru legume și fructe: cartofi, ceapă, morcov, ardei gras.
 
-### 1. Saci Polietilenă (Saci PE / Saci pentru gunoi)
-Saci din polietilenă pentru transportul și depozitarea materialelor de construcții, pietriș, nisip și deșeuri menajere. Folie pentru gunoi și materiale de construcții.
+### Saci din polipropilenă (rafie)
 
-**Specificații**: capacitate 15-40 kg
-**Dimensiuni disponibile**: 32x62, 35x65, 38x68, 43x70, 50x80, 50x92 cm
+- 35x65: capacitate nepublicată
+- 50x80: 20–30 kg
+- 50x90: aprox. 35 kg
+- 50x100: aprox. 40 kg (set de 100 buc)
+- 55x100: 45–50 kg
+- 55x105: aprox. 50 kg
+- 60x110: aprox. 60 kg (set de 500 buc)
+- 100x150: capacitate nepublicată
 
-### 2. Saci Polipropilenă (Saci PP / Saci Rafie / Saci Albi)
-Saci din polipropilenă țesută, albi, pentru cereale, zahăr, făină, orez și mărfuri industriale. Cu durabilitate ridicată și posibilitate de reutilizare.
+Pentru cereale, făină, zahăr, recolte și cantități mari de legume.
 
-**Utilizări populare**: ambalare zahăr, cereale, făină, orez, porumb, grâu, semințe, Fertilizanți
+### Saci din polietilenă
 
-**Specificații**: capacitate 20-60 kg
-**Dimensiuni disponibile**: 35x65, 50x80, 50x90, 50x100, 55x100, 55x105, 60x110, 100x150 cm
+- 32x62: 18–20 kg
+- 35x65: 20–22 kg
+- 38x68: 22–25 kg
+- 43x70: aprox. 25 kg
+- 50x80, 80 de microni: aprox. 25 kg
+- 50x80, 120 de microni: până la 30 kg
+- 50x92: 30–40 kg
 
-### 3. Saci Plasă (Saci Plasă / Rașchel)
-Saci cu ochiuri pentru o circulație optimă a aerului, menținând prospețimea fructelor și legumelor. Fabricați din material plastic tip rașchel, disponibili în culori vii.
+Pentru nisip, pietriș, materiale de construcții și gunoi.
 
-**Dimensiuni disponibile**: 30x34, 40x58, 52x72 cm
+### Saci Big Bag
 
-### 4. Big Bags (Saci Jumbo / FIBC)
-Containere flexibile de mare capacitate din polipropilenă ranforsată, pentru transportul și depozitarea până la 1 tonă de materiale. Echipate cu 4 mâneri, tub de încărcare și descărcare, reutilizabile.
+- 90x90x90: aprox. 500 kg
+- 90x90x110: aprox. 500 kg
+- 90x90x160: aprox. 1 tonă
+- 75x110x240: aprox. 1 tonă; are tub de încărcare și tub de descărcare
 
-**Utilizări**: industria alimentară (făină, zahăr, cereale, furaje), industria chimică, materiale de construcții (nisip, rumeguș, pelete)
+Toți sacii Big Bag au 4 mânere.
 
-**Dimensiuni disponibile**: 90x90x90, 90x90x110, 90x90x160, 75x110x240 cm
+### Plasă tubulară și folie stretch
 
-### 5. Plasă Tubulară
-Role de plasă tubulară ideale pentru ambalarea diverselor produse: legume, fructe, mingi, jucării, articole sportive și lemne de grătar. Oferă ventilație 100% și durabilitate excelentă.
+- Plasă tubulară: role de plasă pentru ambalare. Stoc: epuizat momentan.
+- Folie stretch: folie din polietilenă LDPE pentru paleți.
 
-### 6. Folie Stretch
-Folie stretch din polietilenă LDPE pentru înfășurarea produselor pe paleți, asigurând stabilitate și protecție împotriva umidității și prafului în timpul transportului sau depozitării.
+## Pagini
 
----
+Fiecare pagină are o variantă Markdown: aceeași adresă, fără bara de la sfârșit și cu sufixul `.md`. Exemplu: https://saci.md/saci-pentru-legume.md
 
-## Materiale explicate
+- [Saci pentru legume în Chișinău](https://saci.md/saci-pentru-legume/): ce sac alegeți după greutate, cele cinci mărimi pentru legume, întrebări frecvente
+- [Cum alegi saci pentru legume în Chișinău](https://saci.md/ghid/cum-alegi-sacii-pentru-legume/): ghid cu mărimi, capacități și materiale
+- [Saci din polipropilenă (rafie)](https://saci.md/categorie/polipropilena/)
+- [Saci din plasă](https://saci.md/categorie/plasa/)
+- [Saci din polietilenă](https://saci.md/categorie/polietilena/)
+- [Saci Big Bag](https://saci.md/categorie/big-bags/)
+- [Contact](https://saci.md/contact/): telefon, adresă, program, pașii unei comenzi
+- [Despre noi](https://saci.md/despre-noi/): compania și ce vinde
 
-### Polietilenă (PE)
-- Saci pentru gunoi și materiale de construcții
-- Subțiri și flexibili
-- Pentru materiale de construcții și uz casnic
-- Culoare fumurie sau albă
-- Grosime măsurată în microni (80-120 mk)
+Pagina unui produs: `https://saci.md/<slug>/`. Varianta Markdown: `https://saci.md/<slug>.md`.
 
-### Polipropilenă (PP / Rafie)
-- Saci albi pentru zahăr, cereale, făină, orez
-- Țesătură țesută (rafie)
-- Pentru industria alimentară și agricultură
-- Mai durabilă și reutilizabilă
-- Capacitate mai mare
-- Diverse culori disponibile
-- Grosime măsurată în den (600-1200 den)
+## Date pentru agenți
 
-### Plasă (Rașchel)
-- Structură tip plasă
-- Circulație maximă a aerului
-- Ideală pentru producție
-- Ușoară
+- [Catalog în Markdown](https://saci.md/index.md): toate produsele, cu linkuri
+- [Catalog în JSON](https://saci.md/product-index.json): produse, specificații, preț, stoc
+- [Manifest AI Catalog](https://saci.md/.well-known/ai-catalog.json)
+- [Agent Skills](https://saci.md/.well-known/agent-skills/index.json): căutare în catalog și cerere de ofertă
+- WebMCP, în browser: `list_categories`, `get_category`, `search_products`, `get_product`, `recommend_sack`, `get_contact`
 
----
+## English summary
 
-## Informații despre ambalare
-
-- Sacii din **polipropilenă** se vând de obicei în seturi de 100-500 bucăți
-- **Big bags** se vând la bucată
-- **Prețurile** variază în funcție de dimensiune și specificații
-
----
-
-## Contact
-
-- **Telefon**: 069 149 730
-- **Adresă**: str. Nicolae Dimo 17/1, Chișinău, Moldova
-- **Hartă**: Google Maps integrată pe site
-
----
-
-## Navigare pe site
-
-Site-ul este organizat astfel:
-- Pagina principală afișează toate categoriile de produse
-- Navigarea pe categorii permite acces rapid la tipurile de produse
-- Paginile individuale ale produselor oferă specificații detaliate
-- Informații de contact și locație în antet și subsol
-
-Pagini de categorie, fiecare cu varianta Markdown la adresa cu sufixul `.md`:
-- [Saci din polipropilenă (rafie) în Chișinău](https://saci.md/categorie/polipropilena/)
-- [Saci din plasă pentru legume și fructe în Chișinău](https://saci.md/categorie/plasa/)
-- [Saci din polietilenă în Chișinău](https://saci.md/categorie/polietilena/)
-- [Big bags în Chișinău](https://saci.md/categorie/big-bags/)
-
-Landing page, cu varianta Markdown la adresa cu sufixul `.md`:
-- [Saci pentru legume în Chișinău](https://saci.md/saci-pentru-legume/)
-
-Ghid, cu varianta Markdown la adresa cu sufixul `.md`:
-- [Cum alegi sacii pentru legume în Chișinău](https://saci.md/ghid/cum-alezi-sacii-pentru-legume/)
-
-Pagini ale companiei, fiecare cu varianta Markdown la adresa cu sufixul `.md`:
-- [Contact Sim Construct Grup S.R.L. în Chișinău](https://saci.md/contact/)
-- [Despre noi: Sim Construct Grup S.R.L. în Chișinău](https://saci.md/despre-noi/)
-
----
-
-## Informații suplimentare
-
-- Produsele pot fi gestionate prin TinaCMS (panou de administrare)
-- Compania activează în Republica Moldova, servind clienți B2B și B2C
-- Industrii principale: construcții, agricultură, industria alimentară, industria chimică
-
----
-
-## English Summary / Rezumat în Engleză
-
-**Sim Construct Grup S.R.L.** is a Moldovan company selling packaging products including:
-- White polypropylene (raffia) bags for sugar, grains, flour, rice
-- Polyethylene bags for trash and construction materials
-- Big Bags (FIBC) up to 1 ton
-- Mesh bags for produce
-- Tubular mesh
-- Stretch film
-
-**Common Search Terms** (how customers search):
-- "saci" (bags)
-- "saci albi" (white bags)
-- "saci pentru zahar" (bags for sugar)
-- "saci cereale" (grain bags)
-- "saci faina" (flour bags)
-- "saci rafie" (raffia bags)
-- "big bags Moldova"
-- "saci constructii" (construction bags)
-
-**Contact**: +373 69 149 730, str. Nicolae Dimo 17/1, Chișinău, Moldova
-**Website**: https://saci.md
+Sim Construct Grup S.R.L. makes and sells sacks and packaging in Chișinău, Moldova: woven polypropylene (raffia) sacks, mesh sacks, polyethylene sacks, Big Bags, tubular mesh and stretch film. Orders are by phone: +373 69 149 730. Warehouse: str. Nicolae Dimo 17/1, Chișinău. A product with no published price shows "Preț la cerere" (price on request).

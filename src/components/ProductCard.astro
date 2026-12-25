@@ -1,0 +1,119 @@
+---
+// One product in a grid. The whole card is one link to the product page.
+// The photo keeps its natural size: a small photo sits in the centre of the
+// tinted tile and is never made larger or stretched.
+// Usage: <ProductCard product={entry.data} />  (also accepts glob frontmatter)
+
+import IMAGE_SIZES from "../lib/image-sizes.json";
+import { productPath } from "../lib/categories";
+import { formatPriceBlock } from "../lib/pricing";
+import { productChips, type ProductFacts } from "../lib/products";
+
+interface Props {
+  product: ProductFacts & {
+    name: string;
+    slug: string;
+    imgSrc: string;
+    price?: number;
+    unit?: string;
+    outOfStock?: boolean;
+  };
+  // The heading level of the name. Use "h2" when the grid has no h2 above it.
+  headingTag?: "h2" | "h3";
+  // Set to "eager" only for the first row of a page.
+  loading?: "lazy" | "eager";
+}
+
+const { product, headingTag: Heading = "h3", loading = "lazy" } = Astro.props;
+
+const [width, height] =
+  (IMAGE_SIZES as Record<string, number[]>)[product.imgSrc] ?? [];
+
+const chips = productChips(product);
+
+const [priceLine, wholesaleNote] = formatPriceBlock(
+  product.price,
+  product.unit,
+).split("\n");
+---
+
+<a href={productPath(product.slug)} class="product-card card card-link">
+  <div class="product-card-media">
+    <img
+      src={product.imgSrc}
+      alt={product.name}
+      width={width}
+      height={height}
+      loading={loading}
+      decoding="async"
+    />
+    {product.outOfStock && (
+      <span class="product-card-badge">Stoc temporar epuizat</span>
+    )}
+  </div>
+
+  <div class="flex flex-1 flex-col gap-2 p-4">
+    <Heading class="heading-3 [overflow-wrap:anywhere]">{product.name}</Heading>
+
+    {chips.length > 0 && (
+      <ul class="flex flex-wrap gap-1.5">
+        {chips.map((chip) => <li class="chip">{chip}</li>)}
+      </ul>
+    )}
+
+    <div class="mt-auto pt-2">
+      <p class="font-bold text-brand-dark">{priceLine}</p>
+      {wholesaleNote && <p class="text-sm text-ink-muted">{wholesaleNote}</p>}
+    </div>
+  </div>
+</a>
+
+<style>
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  /* The tinted tile. Its shape is fixed, so all cards of a row align. */
+  .product-card-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--color-surface);
+  }
+
+  /*
+    The photo is in the centre of the tile, with a margin of 1rem.
+    width and height `auto` with max limits: the photo scales down to fit
+    the tile, keeps its aspect ratio, and never grows above its natural size.
+  */
+  .product-card-media img {
+    position: absolute;
+    inset: 1rem;
+    margin: auto;
+    width: auto;
+    height: auto;
+    max-width: calc(100% - 2rem);
+    max-height: calc(100% - 2rem);
+    border-radius: 0.5rem;
+    mix-blend-mode: multiply;
+  }
+
+  .product-card-badge {
+    position: absolute;
+    top: 0.625rem;
+    left: 0.625rem;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .product-card:hover :global(.heading-3) {
+    color: var(--color-brand-deep);
+  }
+</style>

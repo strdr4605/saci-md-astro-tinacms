@@ -1,8 +1,334 @@
+/*
+  Design tokens and base styles of saci.md.
+  Order: fonts, tokens, base rules, layout utilities, component classes.
+  The guide for these names is design-system.md (redesign scratchpad).
+*/
+
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ fonts */
+/* Manrope variable (OFL), self-hosted. Two files, 40 KB in total. */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin-ext has the Romanian letters ă, ș, ț. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ------------------------------------------------------------------ tokens */
+
 @theme {
-  /* Olive-lime green measured from the logo, darkened for text and buttons. */
+  --font-sans:
+    "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /*
+    Brand green. Use `brand` only as a background or an accent line:
+    its contrast on white is 2.3:1. Text, links and buttons use `brand-dark`
+    (5.4:1 on white, 4.9:1 on `surface`, 4.8:1 on `brand-tint`) or
+    `brand-deep`.
+  */
   --color-brand: #9cb46c;
-  --color-brand-dark: #5e7a2e;
-  --color-ink: #51544d;
+  --color-brand-dark: #587329;
+  --color-brand-deep: #445b1f;
+  --color-brand-tint: #f1f5e8;
+
+  /* Text. `ink` for headings, `ink-soft` for body, `ink-muted` for notes. */
+  --color-ink: #23271c;
+  --color-ink-soft: #454a3e;
+  --color-ink-muted: #666b5e;
+
+  /* Surfaces and lines. */
+  --color-surface: #f6f5f1;
+  --color-surface-strong: #ecebe4;
+  --color-line: #dfded6;
+  --color-night: #232619;
+
+  /* Warm accent, for a badge or a note. 5.0:1 on white. */
+  --color-accent: #b45309;
+  --color-accent-tint: #fdf1e0;
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+
+  --shadow-card: 0 1px 2px rgb(35 39 28 / 0.06), 0 6px 20px rgb(35 39 28 / 0.06);
+  --shadow-bar: 0 -2px 12px rgb(35 39 28 / 0.12);
+
+  /* One content width for the header, the main area and the footer. */
+  --container-page: 76rem;
+}
+
+/* ------------------------------------------------------------------ base */
+
+@layer base {
+  html {
+    /* The sticky header must not cover the target of an anchor link. */
+    scroll-padding-top: 5.5rem;
+    /* The fixed call bar must not cover the control that has focus. */
+    scroll-padding-bottom: 4.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--color-ink-soft);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  /* A link in running text that has no class of its own. */
+  main :where(p, li, dd, td) > a:not([class]) {
+    color: var(--color-brand-dark);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  main :where(p, li, dd, td) > a:not([class]):hover {
+    color: var(--color-brand-deep);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand-deep);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ layout */
+
+/* The page container. Header, main content and footer use it. */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Vertical space of one page section. */
+@utility section-y {
+  padding-block: 2.5rem;
+
+  @media (width >= 48rem) {
+    padding-block: 4rem;
+  }
+}
+
+/* Heading sizes. Use these, not text-3xl and friends, for h1 to h3. */
+@utility heading-1 {
+  font-size: clamp(1.875rem, 1.3rem + 2.6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+@utility heading-2 {
+  font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+@utility heading-3 {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+/* The intro paragraph below a heading. */
+@utility text-lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+/* The small label above a heading. */
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-dark);
+}
+
+/* ------------------------------------------------------------------ components */
+
+@layer components {
+  /* Buttons. Use `btn` with one variant. Minimum height 44 px for touch. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  /* A long label goes on 2 lines on a narrow screen. */
+  .btn-lg {
+    min-height: 3.25rem;
+    padding: 0.875rem 1.5rem;
+    font-size: 1.125rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  .btn-primary {
+    background: var(--color-brand-dark);
+    border-color: var(--color-brand-dark);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--color-brand-deep);
+    border-color: var(--color-brand-deep);
+  }
+
+  .btn-secondary {
+    background: #fff;
+    border-color: var(--color-line);
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-brand-dark);
+    color: var(--color-brand-deep);
+  }
+
+  /* For a dark background, for example the hero or the night band. */
+  .btn-inverse {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-brand-deep);
+  }
+
+  .btn-inverse:hover {
+    background: var(--color-brand-tint);
+  }
+
+  .btn-outline-inverse {
+    background: transparent;
+    border-color: rgb(255 255 255 / 0.7);
+    color: #fff;
+  }
+
+  .btn-outline-inverse:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  /* A small fact label, for example a size or a capacity. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* A white box with a line and a soft shadow on hover. */
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+  }
+
+  a.card,
+  .card-link {
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  a.card:hover,
+  .card-link:hover {
+    border-color: var(--color-brand);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* A text link with a class. Running text in main gets this look by default. */
+  .link {
+    color: var(--color-brand-dark);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .link:hover {
+    color: var(--color-brand-deep);
+  }
 }

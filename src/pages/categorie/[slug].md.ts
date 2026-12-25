@@ -1,11 +1,22 @@
+// The Markdown twin of a category page, at /categorie/<slug>.md.
+// It has the same facts as the page: answer, size table, advice, questions.
+
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { ASSUMPTIONS } from "../../lib/company";
 import {
   CATEGORY_PAGES,
   SITE_URL,
   categoryPagePath,
-  productPath,
+  type CategoryPage,
 } from "../../lib/categories";
+import {
+  byProductName,
+  compareTable,
+  contactMarkdown,
+  markdownTable,
+  productMarkdownLine,
+} from "../../lib/products";
 
 export const prerender = true;
 
@@ -16,37 +27,52 @@ export const getStaticPaths = () =>
   }));
 
 export const GET: APIRoute = async ({ props }) => {
-  const { page } = props as { page: (typeof CATEGORY_PAGES)[number] };
+  const { page } = props as { page: CategoryPage };
 
   const products = (await getCollection("products"))
     .filter((product) => product.data.categoryPath === page.categoryPath)
-    .sort((a, b) =>
-      a.data.name.localeCompare(b.data.name, "ro", { numeric: true }),
-    );
+    .sort(byProductName);
+
+  const table = compareTable(products.map((product) => product.data));
 
   const lines = [
     `# ${page.h1}`,
     "",
-    page.description,
+    `Pagina: ${SITE_URL}${categoryPagePath(page.slug)}`,
     "",
-    ...page.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+    page.intro,
+    "",
+    "## Mărimi și capacitate",
+    "",
+    ...markdownTable(table),
+    "",
+    ...(ASSUMPTIONS.dimensionsNote ? [ASSUMPTIONS.dimensionsNote, ""] : []),
     "## Produse din această categorie",
     "",
-    ...products.map(
-      (product) =>
-        `- [${product.data.name}](${SITE_URL}${productPath(product.data.slug)})`,
-    ),
+    ...products.map((product) => productMarkdownLine(product.data)),
     "",
-    "## Contact",
+    "## Cum alegeți sacul potrivit",
     "",
-    "Sim Construct Grup S.R.L.",
-    "Telefon: +373 69 149 730",
-    "Adresă: str. Nicolae Dimo 17/1, Chișinău, Republica Moldova",
-    "Hartă: https://maps.app.goo.gl/GAWu84AruE7GSy628",
-    "",
+    ...page.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+    ...faqSection(page),
+    ...contactMarkdown(),
   ];
 
   return new Response(lines.join("\n"), {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
 };
+
+const faqSection = (page: CategoryPage): string[] =>
+  page.faq.length > 0
+    ? [
+        "## Întrebări frecvente",
+        "",
+        ...page.faq.flatMap((entry) => [
+          `### ${entry.question}`,
+          "",
+          entry.answer,
+          "",
+        ]),
+      ]
+    : [];

@@ -1,21 +1,50 @@
 ---
+// The landing page for "saci pentru legume în Chișinău".
+// Text: src/lib/legume.ts. Company facts: src/lib/company.ts.
+// The tables and the cards read the product front matter.
+
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
-import Map from "../components/Map.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import CallButton from "../components/CallButton.astro";
+import CompareTable from "../components/CompareTable.astro";
+import ContactCta from "../components/ContactCta.astro";
+import Faq from "../components/Faq.astro";
+import ProductCard from "../components/ProductCard.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import Callout from "../components/content/Callout.astro";
+import FactList from "../components/content/FactList.astro";
+import LinkCards from "../components/content/LinkCards.astro";
+import OrderSteps from "../components/content/OrderSteps.astro";
+import { ORDER_STEPS, PICKUP_TEXT } from "../components/content/company-text";
 import { SITE_URL, productPath } from "../lib/categories";
-import IMAGE_SIZES from "../lib/image-sizes.json";
-import { formatPriceBlock } from "../lib/pricing";
 import {
+  GUIDE_H1,
+  GUIDE_PATH,
+  LEGUME_ANSWER,
+  LEGUME_CATEGORY_LINKS,
   LEGUME_DESCRIPTION,
   LEGUME_FAQ,
   LEGUME_H1,
+  LEGUME_MATERIALS,
   LEGUME_PARAGRAPHS,
   LEGUME_PRODUCT_SLUGS,
   LEGUME_TITLE,
+  POTATO_ANSWER,
+  POTATO_QUESTION,
+  assertCapacityClaims,
+  capacityText,
+  sizeLabel,
+  weightRows,
+  type SackFacts,
 } from "../lib/legume";
 
-const products = (await getCollection("products"))
+const allProducts = await getCollection("products");
+const allFacts = allProducts.map((product) => product.data);
+
+assertCapacityClaims(allFacts);
+
+const products = allProducts
   .filter((product) => LEGUME_PRODUCT_SLUGS.includes(product.data.slug))
   .sort(
     (a, b) =>
@@ -25,6 +54,19 @@ const products = (await getCollection("products"))
 
 const pageUrl = `${SITE_URL}/saci-pentru-legume/`;
 const pageImage = products[0] ? `${SITE_URL}${products[0].data.imgSrc}` : undefined;
+
+const weightTable = weightRows(allFacts).map((row) => [
+  `${row.weightKg} kg`,
+  sackCell(row.mesh),
+  sackCell(row.rafie),
+]);
+
+const materialTable = LEGUME_MATERIALS.map((material) => [
+  { text: material.name, href: material.href },
+  material.air,
+  material.strength,
+  material.use,
+]);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -62,12 +104,22 @@ const jsonLd = {
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Saci.md", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
         { "@type": "ListItem", position: 2, name: LEGUME_H1, item: pageUrl },
       ],
     },
   ],
 };
+
+// A cell of the weight table: a link to the product, or a dash.
+function sackCell(sack: SackFacts | null) {
+  if (!sack) return "–";
+
+  return {
+    text: `${sizeLabel(sack.size)} (${capacityText(sack.capacityKg)})`,
+    href: productPath(sack.slug),
+  };
+}
 ---
 
 <Layout
@@ -79,127 +131,150 @@ const jsonLd = {
   canonical={pageUrl}
   jsonLd={jsonLd}
 >
-  <Header />
 
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
-    <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Saci.md</a>
-      <span aria-hidden="true"> / </span>
-      <span>{LEGUME_H1}</span>
-    </nav>
+  <section class="bg-brand-tint">
+    <div class="container-page flex flex-col gap-6 py-8 md:py-12">
+      <Breadcrumbs items={[{ label: LEGUME_H1 }]} />
 
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h1 class="text-3xl font-bold text-neutral-700 md:text-4xl">{LEGUME_H1}</h1>
-      {LEGUME_PARAGRAPHS.map((paragraph) => (
-        <p class="leading-7 text-neutral-600 md:text-lg">{paragraph}</p>
-      ))}
-    </section>
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
+        <div class="flex flex-col gap-5">
+          <h1 class="heading-1">{LEGUME_H1}</h1>
+          <p class="text-lead max-w-2xl text-ink">{LEGUME_ANSWER}</p>
 
-    <section class="flex flex-col gap-6">
-      <h2 class="text-2xl text-neutral-700">Saci pentru legume: mărimi și preț</h2>
-      <ul class="flex flex-col flex-wrap items-center gap-6 md:flex-row md:items-stretch">
+          <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <CallButton size="lg" label="Sunați pentru preț" />
+            <a href="#marimi" class="btn btn-lg btn-secondary">Alegeți după greutate</a>
+          </div>
+        </div>
+
+        <div class="card px-5 py-2">
+          <FactList showPhone={false} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y bg-white" id="marimi">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading title="Ce sac alegeți după greutate" lead={LEGUME_PARAGRAPHS[0]} />
+
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start">
+        <Callout label="Întrebare frecventă" title={POTATO_QUESTION}>{POTATO_ANSWER}</Callout>
+
+        <div class="flex min-w-0 flex-col gap-3">
+          <CompareTable
+            caption="Sacul potrivit după greutatea pusă într-un sac"
+            columns={["Greutate", "Plasă", "Rafie (polipropilenă)"]}
+            rows={weightTable}
+          />
+          <p class="text-sm text-ink-muted">
+            Capacitățile sunt aproximative și depind de produs. Pentru detalii, citiți
+            <a href={GUIDE_PATH}>ghidul de alegere a sacilor pentru legume</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y bg-surface">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading
+        title="Saci pentru legume: mărimi și preț"
+        lead={LEGUME_PARAGRAPHS[1]}
+      />
+
+      <ul class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
         {products.map((product) => (
-          <li class="flex w-80 flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
-            <a href={productPath(product.data.slug)} class="flex flex-col gap-2">
-              <div class="flex h-56 w-full items-center justify-center rounded-xl bg-neutral-50 p-3">
-                <img
-                  class="h-full w-full object-contain"
-                  src={product.data.imgSrc}
-                  alt={product.data.name}
-                  loading="lazy"
-                  width={IMAGE_SIZES[product.data.imgSrc]?.[0]}
-                  height={IMAGE_SIZES[product.data.imgSrc]?.[1]}
-                />
-              </div>
-              <h3 class="text-xl">{product.data.name}</h3>
-            </a>
-            {product.data.specs && (
-              <ul class="text-sm text-neutral-600">
-                {product.data.specs.map((spec) => (
-                  <li>{spec}</li>
-                ))}
-              </ul>
-            )}
-            <p class="font-medium text-neutral-700">
-              {formatPriceBlock(product.data.price, product.data.unit).split("\n")[0]}
-            </p>
-            {formatPriceBlock(product.data.price, product.data.unit).split("\n")[1] && (
-              <p class="text-sm text-neutral-500">
-                {formatPriceBlock(product.data.price, product.data.unit).split("\n")[1]}
-              </p>
-            )}
-            <a
-              href={productPath(product.data.slug)}
-              class="text-sm font-medium text-brand hover:underline"
-            >
-              Vezi {product.data.name}
-            </a>
+          <li>
+            <ProductCard product={product.data} />
           </li>
         ))}
       </ul>
-    </section>
+    </div>
+  </section>
 
-    <section class="flex max-w-3xl flex-col gap-2">
-      <h2 class="text-2xl text-neutral-700">Ghid: cum alegi sacii pentru legume</h2>
-      <p class="leading-7 text-neutral-600">
-        Citiți ghidul cu mărimile, capacitățile în kg și tipul de sac pentru fiecare
-        produs:{" "}
-        <a
-          href="/ghid/cum-alezi-sacii-pentru-legume/"
-          class="font-medium text-brand hover:underline"
-        >
-          Cum alegi saci pentru legume în Chișinău
-        </a>
-      </p>
-    </section>
+  <section class="section-y bg-white">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading
+        title="Plasă, rafie sau polietilenă"
+        lead="Cele trei materiale diferă prin aerisire și prin utilizare."
+      />
 
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h2 class="text-2xl text-neutral-700">Mai multe tipuri de saci</h2>
-      <ul class="flex flex-col gap-2 text-neutral-600">
-        <li>
-          <a href="/categorie/polipropilena/" class="font-medium text-brand hover:underline">
-            Saci din polipropilenă (rafie) pentru recolte și cereale
-          </a>
-        </li>
-        <li>
-          <a href="/categorie/plasa/" class="font-medium text-brand hover:underline">
-            Saci din plasă pentru cartofi, ceapă, morcov și fructe
-          </a>
-        </li>
-        <li>
-          <a href="/categorie/polietilena/" class="font-medium text-brand hover:underline">
-            Saci din polietilenă pentru nisip, gunoi și construcții
-          </a>
-        </li>
-        <li>
-          <a href="/categorie/big-bags/" class="font-medium text-brand hover:underline">
-            Saci Big Bag pentru recolte și volume mari
-          </a>
-        </li>
-      </ul>
-    </section>
+      <CompareTable
+        caption="Comparația materialelor: plasă, rafie și polietilenă"
+        columns={["Material", "Aerisire", "Capacitate", "Când îl folosiți"]}
+        rows={materialTable}
+      />
 
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h2 class="text-2xl text-neutral-700">Întrebări frecvente</h2>
-      {LEGUME_FAQ.map((entry) => (
-        <details class="rounded-xl border border-neutral-200 bg-white p-4">
-          <summary class="cursor-pointer font-medium text-neutral-700">
-            {entry.question}
-          </summary>
-          <p class="mt-2 leading-7 text-neutral-600">{entry.answer}</p>
-        </details>
-      ))}
-    </section>
+      <div class="grid gap-6 md:grid-cols-3">
+        {LEGUME_MATERIALS.map((material) => (
+          <div class="flex flex-col gap-2">
+            <h3 class="heading-3">{material.name}</h3>
+            <p>{material.paragraph}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
 
-    <section class="flex max-w-3xl flex-col gap-2">
-      <h2 class="text-2xl text-neutral-700">Contact și livrare în Chișinău</h2>
-      <p class="leading-7 text-neutral-600">
-        Sim Construct Grup S.R.L. Telefon: <a href="tel:+37369149730">069 149 730</a>.
-        Adresă: str. Nicolae Dimo 17/1, Chișinău, Republica Moldova. Ridicați comanda
-        de la depozit sau cereți livrare în Chișinău.
-      </p>
-    </section>
-  </main>
+  <section class="section-y bg-surface">
+    <div class="container-page grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div class="flex flex-col gap-6">
+        <SectionHeading title="Cum comandați" />
+        <OrderSteps steps={ORDER_STEPS} />
+        <div>
+          <CallButton label="Sunați" />
+        </div>
+      </div>
 
-  <Map />
+      <div class="flex flex-col gap-4">
+        <SectionHeading title="Livrare și ridicare de la depozit" />
+        <p>{PICKUP_TEXT}</p>
+        <div class="card px-5 py-2">
+          <FactList />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y bg-white">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading title="Întrebări frecvente despre sacii pentru legume" />
+      <Faq items={LEGUME_FAQ} openFirst class="max-w-3xl" />
+    </div>
+  </section>
+
+  <section class="section-y bg-surface">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading title="Mai multe tipuri de saci" />
+      <LinkCards links={LEGUME_CATEGORY_LINKS} />
+
+      <a href={GUIDE_PATH} class="guide-link card card-link">
+        <span class="eyebrow">Ghid</span>
+        <span class="heading-3">{GUIDE_H1}</span>
+        <span class="text-ink-soft">
+          Mărimi, capacități în kg și tipul de sac pentru cartofi, ceapă, morcov și roșii.
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <ContactCta
+    title="Comandați saci pentru legume"
+    text="Spuneți-ne mărimea și cantitatea. Vă comunicăm prețul și stocul."
+  />
 </Layout>
+
+<style>
+  .guide-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.125rem 1.25rem;
+    text-decoration: none;
+  }
+
+  .guide-link:hover .heading-3 {
+    color: var(--color-brand-deep);
+  }
+</style>

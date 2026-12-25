@@ -129,7 +129,7 @@ const EXPECTATIONS = {
     llmsTxt: true,
   },
   // T8: the guide article "Cum alegi sacii pentru legume".
-  "/ghid/cum-alezi-sacii-pentru-legume/": {
+  "/ghid/cum-alegi-sacii-pentru-legume/": {
     titleMentions: ["Chișinău"],
     descriptionMentions: ["Chișinău"],
     h1Mentions: ["saci pentru legume", "Chișinău"],
@@ -1320,6 +1320,453 @@ const checkNoindexPage = async (path, paths) => {
   checkInternalLinks(path, html);
 };
 
+// ---------------------------------------------------------------- step 2
+// Rules for the page shell, the company facts and the feeds.
+// `runStep2Checks` is the entry point. The run block calls it.
+
+const TEL_HREF = "tel:+37369149730";
+const NO_TEL_LINK = new Set(["/404.html"]);
+const GUIDE_REDIRECTS = [
+  "/ghid/cum-alezi-sacii-pentru-legume /ghid/cum-alegi-sacii-pentru-legume/ 301",
+  "/ghid/cum-alezi-sacii-pentru-legume/ /ghid/cum-alegi-sacii-pentru-legume/ 301",
+  "/ghid/cum-alezi-sacii-pentru-legume.md /ghid/cum-alegi-sacii-pentru-legume.md 301",
+];
+const TEXT_FILE = /\.(html|md|txt|json|js|xml|webmanifest)$|^_headers$|^_redirects$/;
+// A number, then "lei" or "MDL". The space can be a space, a no-break space
+// or its entity. "45 de lei" is a price text too.
+const PRICE_GAP = "(?:\\s|\\u00a0|&nbsp;|&#160;|&#xa0;)*";
+const PRICE_TEXT = new RegExp(
+  `\\d+(?:[.,]\\d+)?${PRICE_GAP}(?:de${PRICE_GAP})?(?:lei|mdl)\\b`,
+  "gi",
+);
+
+// Step 3 rules. Each list holds text that no file of dist/ can hold.
+const CLOSED_SACK_TEXT = /sac(?:i|ul|ii)?\s+(?:de\s+rafie\s+)?închi(?:s|și)/gi;
+const INFORMAL_LABELS = ["Vezi catalogul", "Arată harta", "Deschide în Google Maps"];
+const NOT_FOUND_PAGE = "/404.html";
+
+// The files that hold a manual copy of the company facts.
+// `needs` lists the facts that the file must hold.
+const COMPANY_COPIES = [
+  { file: "public/llms.txt", needs: ["phone", "phoneInternational", "address", "hours", "delivery"] },
+  { file: "public/webmcp.js", needs: ["hours", "delivery"] },
+  {
+    file: "public/.well-known/agent-skills/saci-order-request/SKILL.md",
+    needs: ["phone", "phoneInternational", "address", "hours", "delivery"],
+  },
+  { file: "public/.well-known/agent-skills/saci-catalog-search/SKILL.md", needs: ["phone"] },
+];
+
+const runStep2Checks = async (pages, routes) => {
+  const feed = JSON.parse(await readFile(join(distDir, "product-index.json"), "utf8"));
+
+  for (const page of [...pages, "/404.html"]) {
+    await checkShell(page, routes);
+  }
+
+  await checkCompanyCopies(feed);
+  await checkGuideRedirects();
+  await checkFeedProducts(feed);
+  await checkPriceText(routes);
+  await checkForbiddenText();
+  checkFeedUnits(feed);
+};
+
+// Each page: 1 <h1>, 1 robots meta, the skip link, <main id="continut">,
+// a phone link, JSON-LD that parses and has no rating and no review.
+const checkShell = async (page, routes) => {
+  const file = page.endsWith(".html") ? join(distDir, page) : pageFile(page);
+
+  if (!existsSync(file)) {
+    fail(page, "shell-page-exists", `no file at ${file}`);
+    return;
+  }
+
+  const html = await readFile(file, "utf8");
+
+  const h1Count = (html.match(/<h1[\s>]/g) ?? []).length;
+  if (h1Count !== 1) fail(page, "shell-one-h1", `${h1Count} <h1> elements`);
+
+  const robotsCount = (html.match(/<meta[^>]*name="robots"[^>]*>/gi) ?? []).length;
+  if (robotsCount !== 1) fail(page, "shell-one-robots", `${robotsCount} robots meta tags`);
+
+  if (!(html.match(/<a\s[^>]*>/g) ?? []).some((tag) => attr(tag, "href") === "#continut")) {
+    fail(page, "shell-skip-link", 'no <a href="#continut"> skip link');
+  }
+
+  if (!(html.match(/<main[^>]*>/g) ?? []).some((tag) => attr(tag, "id") === "continut")) {
+    fail(page, "shell-main", 'no <main id="continut">');
+  }
+
+  if (!NO_TEL_LINK.has(page) && !html.includes(`href="${TEL_HREF}"`)) {
+    fail(page, "shell-tel-link", `no link to ${TEL_HREF}`);
+  }
+
+  for (const tag of html.match(/<a\s[^>]*>/g) ?? []) {
+    const href = attr(tag, "href") ?? "";
+
+    if (href.startsWith("tel:") && href !== TEL_HREF) {
+      fail(page, "shell-tel-href", `phone link "${href}" is not ${TEL_HREF}`);
+    }
+  }
+
+  if (/<meta[^>]*name="keywords"/i.test(html)) {
+    fail(page, "shell-no-meta-keywords", "the page has a keywords meta tag");
+  }
+
+  if (page === NOT_FOUND_PAGE) checkNotFoundHead(page, html);
+
+  const blocks = jsonLdOf(html);
+  for (const block of blocks) {
+    if (block.error) fail(page, "shell-json-ld-parse", block.error);
+  }
+
+  const nodes = typesOf(blocks.filter((block) => block.data).map((block) => block.data));
+  for (const key of ["aggregateRating", "review"]) {
+    if (hasKey(nodes, key)) fail(page, "shell-no-rating", `JSON-LD holds "${key}"`);
+  }
+
+  if (hasEmptyList(nodes, "sameAs")) {
+    fail(page, "shell-no-empty-same-as", 'JSON-LD holds an empty "sameAs" list');
+  }
+
+  const product = routes.get(normalizePath(page));
+  if (product && !product.price) {
+    const offers = nodes.filter((node) => node["@type"] === "Product" && "offers" in node);
+    if (offers.length > 0) {
+      fail(page, "shell-no-offer-without-price", "Product has offers, content has no price");
+    }
+  }
+
+  checkFaqMatch(page, html, nodes);
+};
+
+// The page for a URL that does not exist has no canonical link and no
+// link to a Markdown twin. No such twin is in dist/.
+const checkNotFoundHead = (page, html) => {
+  for (const tag of html.match(/<link\s[^>]*>/g) ?? []) {
+    const rel = attr(tag, "rel");
+
+    if (rel === "canonical") fail(page, "not-found-no-canonical", "the 404 page has a canonical link");
+
+    if (rel === "alternate" && attr(tag, "type") === "text/markdown") {
+      fail(page, "not-found-no-twin-link", "the 404 page has a link to a Markdown twin");
+    }
+  }
+};
+
+// The FAQPage questions and the questions that the visitor sees are the
+// same list: same count, same text, same order. The answers agree too.
+const checkFaqMatch = (page, html, nodes) => {
+  const entities = nodes
+    .filter((node) => node["@type"] === "FAQPage")
+    .flatMap((node) => node.mainEntity ?? []);
+
+  const inData = entities.map((item) => clean(item.name ?? ""));
+  const answersInData = entities.map((item) => clean(item.acceptedAnswer?.text ?? ""));
+
+  const visibleText = (part) => clean(decodeEntities(part.replace(/<[^>]+>/g, "")));
+
+  const inPage = [
+    ...html.matchAll(/<summary[^>]*>\s*<h3[^>]*>([\s\S]*?)<\/h3>/g),
+  ].map((match) => visibleText(match[1]));
+
+  const answersInPage = [
+    ...html.matchAll(/<summary[^>]*>\s*<h3[^>]*>[\s\S]*?<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>/g),
+  ].map((match) => visibleText(match[1]));
+
+  if (inData.length !== inPage.length) {
+    fail(page, "faq-same-count", `${inData.length} in JSON-LD, ${inPage.length} in the page`);
+    return;
+  }
+
+  inData.forEach((question, index) => {
+    if (question !== inPage[index]) {
+      fail(page, "faq-same-text", `"${question}" is not "${inPage[index]}"`);
+    }
+
+    if (answersInData[index] === "" || answersInData[index] !== answersInPage[index]) {
+      fail(
+        page,
+        "faq-same-answer",
+        `answer of "${question}": JSON-LD "${answersInData[index]}", page "${answersInPage[index]}"`,
+      );
+    }
+  });
+};
+
+// The manual copies of the phone, the address, the hours and the delivery
+// text must agree with src/lib/company.ts and with the feed.
+const checkCompanyCopies = async (feed) => {
+  const facts = await companyFacts();
+
+  if (feed.company.openingHours !== facts.hours) {
+    fail("product-index.json", "company-facts", "openingHours differs from company.ts");
+  }
+  if (feed.company.delivery !== facts.delivery) {
+    fail("product-index.json", "company-facts", "delivery differs from company.ts");
+  }
+
+  for (const { file, needs } of COMPANY_COPIES) {
+    const text = await readFile(fileURLToPath(new URL(file, root)), "utf8").catch(() => null);
+
+    if (text === null) {
+      fail(file, "company-copy-exists", "file is missing");
+      continue;
+    }
+
+    for (const fact of needs) {
+      if (!text.includes(facts[fact])) {
+        fail(file, "company-copy", `no "${facts[fact]}" (${fact} of company.ts)`);
+      }
+    }
+
+    // A second, different value of a fact is an error too.
+    for (const phone of text.match(/\b0\d{2} \d{3} \d{3}\b/g) ?? []) {
+      if (phone !== facts.phone) fail(file, "company-copy", `phone "${phone}"`);
+    }
+    for (const phone of text.match(/\+373[ \d]{8,11}\d/g) ?? []) {
+      if (phone.replace(/ /g, "") !== facts.phoneInternational.replace(/ /g, "")) {
+        fail(file, "company-copy", `phone "${phone}"`);
+      }
+    }
+    for (const time of text.match(/\b\d{2}:\d{2}\b/g) ?? []) {
+      if (!facts.hours.includes(time)) fail(file, "company-copy", `time "${time}"`);
+    }
+    for (const line of text.match(/^.*\b(?:Program|Livrare): .*$/gm) ?? []) {
+      const fact = line.includes("Program: ") ? facts.hours : facts.delivery;
+      if (!line.includes(fact)) fail(file, "company-copy", `line "${line.trim()}"`);
+    }
+    for (const street of text.match(/str\. [^,\n]+/g) ?? []) {
+      if (!facts.address.startsWith(street)) fail(file, "company-copy", `address "${street}"`);
+    }
+  }
+};
+
+// The old guide URL ("alezi") is only in _redirects, in 3 rules.
+const checkGuideRedirects = async () => {
+  const redirects = await readFile(join(distDir, "_redirects"), "utf8").catch(() => "");
+  const lines = redirects.split("\n").map((line) => line.trim());
+
+  for (const rule of GUIDE_REDIRECTS) {
+    if (!lines.includes(rule)) fail("_redirects", "guide-redirect", `no rule "${rule}"`);
+  }
+
+  for (const file of await textFiles(distDir)) {
+    if (file === "_redirects") continue;
+
+    const text = await readFile(join(distDir, file), "utf8");
+    if (text.includes("cum-alezi")) fail(file, "guide-old-url", 'holds "cum-alezi"');
+  }
+};
+
+// Each product of the feed: the URL ends with "/", the page is in dist/,
+// and the Markdown twin gives the same size and capacity.
+const checkFeedProducts = async (feed) => {
+  for (const product of feed.products) {
+    const name = `product-index.json ${product.slug}`;
+
+    if (!product.url.startsWith(`${SITE}/`) || !product.url.endsWith("/")) {
+      fail(name, "feed-url-slash", `url "${product.url}"`);
+      continue;
+    }
+
+    if (!existsSync(pageFile(new URL(product.url).pathname))) {
+      fail(name, "feed-url-exists", `no page for "${product.url}"`);
+    }
+
+    const twinFile = join(distDir, decodeURIComponent(new URL(product.markdownUrl).pathname));
+    const twin = await readFile(twinFile, "utf8").catch(() => null);
+
+    if (twin === null) {
+      fail(name, "feed-twin-exists", `no file for "${product.markdownUrl}"`);
+      continue;
+    }
+
+    const size = twin.match(/^- Dimensiuni: (.+)$/m)?.[1] ?? null;
+    if (size !== (product.size ?? null)) {
+      fail(name, "feed-twin-size", `feed "${product.size}", twin "${size}"`);
+    }
+
+    const capacity = twin.match(/^- Capacitate: (.+)$/m)?.[1] ?? null;
+    if (capacity !== capacityText(product.capacityKg)) {
+      fail(name, "feed-twin-capacity", `feed "${product.capacityKg}", twin "${capacity}"`);
+    }
+  }
+};
+
+// A price text ("45.00 lei") in dist/ must be the price of a product in
+// content/. With no price in content/, dist/ holds no price text.
+// A product without price can show the price of a different product in a
+// related card or in the compare table. Thus, for that product, the rule
+// reads only the parts that describe the product itself.
+const checkPriceText = async (routes) => {
+  const allowed = new Set(
+    [...routes.values()]
+      .filter((product) => product.price)
+      .map((product) => `${(product.price / 100).toFixed(2)} lei`),
+  );
+
+  for (const file of await textFiles(distDir)) {
+    const text = await readFile(join(distDir, file), "utf8");
+
+    for (const found of priceTexts(text)) {
+      if (!allowed.has(normalPrice(found))) {
+        fail(file, "price-text-no-source", `"${found}" is not a price in content/`);
+      }
+    }
+
+    const owner = routes.get(normalizePath(`/${file.replace(/(\/index\.html|\.md)$/, "")}`));
+    if (!owner || owner.price) continue;
+
+    for (const found of priceTexts(ownProductText(file, text))) {
+      fail(file, "price-text-no-source", `"${found}" on a product without price`);
+    }
+  }
+
+  const feed = JSON.parse(await readFile(join(distDir, "product-index.json"), "utf8"));
+
+  for (const [route, product] of routes) {
+    if (product.price) continue;
+
+    const entry = feed.products.find((item) => item.slug === product.slug);
+
+    if (entry && (entry.price !== null || entry.priceFormatted !== null)) {
+      fail(route, "price-text-no-source", "the feed gives a price, content has none");
+    }
+  }
+};
+
+const priceTexts = (text) => new Set(text.match(PRICE_TEXT) ?? []);
+
+// "45,00&nbsp;MDL" becomes "45.00 lei".
+const normalPrice = (found) =>
+  found
+    .replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(",", ".")
+    .toLowerCase()
+    .replace(/(\d)\s*(?:de\s*)?(?:lei|mdl)$/, "$1 lei");
+
+// No text file of dist/ says that a rafie sack is closed. No file holds an
+// informal label: the site uses the formal voice.
+const checkForbiddenText = async () => {
+  for (const file of await textFiles(distDir)) {
+    const text = await readFile(join(distDir, file), "utf8");
+
+    for (const found of new Set(text.match(CLOSED_SACK_TEXT) ?? [])) {
+      fail(file, "no-closed-sack-text", `"${found}" has no source in content/`);
+    }
+
+    for (const label of INFORMAL_LABELS) {
+      if (text.includes(label)) fail(file, "no-informal-label", `informal label "${label}"`);
+    }
+  }
+};
+
+// A product that is sold as a pack does not have the unit "buc".
+const checkFeedUnits = (feed) => {
+  for (const product of feed.products) {
+    if (product.pack && product.unit === "buc") {
+      fail(`product-index.json ${product.slug}`, "feed-unit-pack", `pack "${product.pack}", unit "buc"`);
+    }
+  }
+};
+
+// The parts of a product file that describe only that product: all of the
+// Markdown twin; for an HTML page the <head>, the section with the <h1> and
+// the Product JSON-LD.
+const ownProductText = (file, text) => {
+  if (file.endsWith(".md")) return text;
+
+  const head = text.split("</head>")[0];
+  const heroSection = text.split("<section").find((part) => part.includes("<h1")) ?? "";
+  const productNodes = typesOf(jsonLdOf(text)).filter((node) => node?.["@type"] === "Product");
+
+  return [head, heroSection, JSON.stringify(productNodes)].join("\n");
+};
+
+// ------------------------------------------------------- step 2 details
+
+// The facts of src/lib/company.ts. The file is TypeScript, so the script
+// reads the string values with a pattern.
+const companyFacts = async () => {
+  const source = await readFile(fileURLToPath(new URL("src/lib/company.ts", root)), "utf8");
+  const value = (key) => source.match(new RegExp(`\\b${key}:\\s*"([^"]+)"`))?.[1];
+
+  const facts = {
+    phone: value("phoneDisplay"),
+    phoneInternational: value("phoneInternational"),
+    address: `${value("address")}, ${value("country")}`,
+    hours: value("label"),
+    delivery: value("delivery"),
+  };
+
+  for (const [key, fact] of Object.entries(facts)) {
+    if (!fact || fact.includes("undefined")) {
+      fail("src/lib/company.ts", "company-facts", `cannot read "${key}"`);
+    }
+  }
+
+  return facts;
+};
+
+// The text of the "Capacitate" line of a twin, for a `capacityKg` value.
+const capacityText = (capacityKg) => {
+  if (capacityKg === null || capacityKg === undefined || capacityKg === "") return null;
+
+  if (String(capacityKg) === "1000") return "aprox. 1 tonă";
+
+  // A value that starts with a word ("până la 30") is a limit of its own.
+  return /^\D/.test(String(capacityKg)) ? `${capacityKg} kg` : `aprox. ${capacityKg} kg`;
+};
+
+// The text files of dist/, as paths from dist/. No admin, no _astro.
+const textFiles = async (dir, prefix = "") => {
+  const files = [];
+
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.name === "admin" || entry.name === "_astro") continue;
+
+    const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+
+    if (entry.isDirectory()) {
+      files.push(...(await textFiles(join(dir, entry.name), path)));
+    } else if (TEXT_FILE.test(entry.name)) {
+      files.push(path);
+    }
+  }
+
+  return files;
+};
+
+const hasKey = (value, key) => {
+  if (Array.isArray(value)) return value.some((item) => hasKey(item, key));
+  if (value === null || typeof value !== "object") return false;
+
+  return key in value || Object.values(value).some((item) => hasKey(item, key));
+};
+
+// True when `key` holds an empty list at some depth of `value`.
+const hasEmptyList = (value, key) => {
+  if (Array.isArray(value)) return value.some((item) => hasEmptyList(item, key));
+  if (value === null || typeof value !== "object") return false;
+
+  if (Array.isArray(value[key]) && value[key].length === 0) return true;
+
+  return Object.values(value).some((item) => hasEmptyList(item, key));
+};
+
+const clean = (text) => text.replace(/\s+/g, " ").trim();
+
+const decodeEntities = (text) =>
+  text
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+
 // ---------------------------------------------------------------- run
 
 if (!existsSync(join(distDir, "sitemap-0.xml"))) {
@@ -1436,6 +1883,9 @@ for (const page of distPages) {
   const html = await readFile(pageFile(page), "utf8").catch(() => "");
   if (html) checkImageTags(page, html);
 }
+
+// Step 2: the page shell, the company facts, the feeds, the price text.
+await runStep2Checks(distPages, productRoutes);
 
 for (const { url, check, detail } of failures) {
   console.error(`FAIL ${url} ${check}: ${detail}`);

@@ -1,0 +1,40 @@
+---
+// The breadcrumb trail of a page.
+// The last item is the current page and has no link.
+// The visible text is "Home / Category / Name": scripts/seo-check.mjs reads it.
+// Usage:
+//   <Breadcrumbs items={[{ label: "Plasă", href: "/categorie/plasa/" }, { label: product.name }]} />
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  // The items after the root. Do not put the root in this list.
+  items: Crumb[];
+  // The label of the first item, which links to the home page.
+  rootLabel?: string;
+  class?: string;
+}
+
+const { items, rootLabel = "Home", class: className = "" } = Astro.props;
+
+const crumbs: Crumb[] = [{ label: rootLabel, href: "/" }, ...items];
+const lastIndex = crumbs.length - 1;
+---
+
+<nav aria-label="Breadcrumb" class:list={["text-sm text-ink-muted", className]}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {crumbs.map((crumb, index) => (
+      <li class="flex items-center gap-x-2">
+        {index > 0 && <span aria-hidden="true">/</span>}
+        {index < lastIndex && crumb.href ? (
+          <a href={crumb.href} class="-mx-1.5 -my-2 inline-block px-1.5 py-3 underline-offset-3 hover:text-brand-deep hover:underline">{crumb.label}</a>
+        ) : (
+          <span class="py-1 font-semibold text-ink" aria-current={index === lastIndex ? "page" : undefined}>{crumb.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

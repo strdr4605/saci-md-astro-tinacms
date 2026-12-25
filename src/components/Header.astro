@@ -1,63 +1,154 @@
-<header
-  class="sticky top-0 z-10 w-full bg-white/80 py-2 backdrop-blur-[10px] transition-shadow duration-300 sm:py-3"
->
-  <div
-    class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 text-center text-neutral-600 sm:px-6 lg:px-8"
-  >
-    <a href="/">
+---
+// The site header: logo, navigation, phone button.
+// Layout.astro renders it one time. A page must not render it again.
+// The mobile menu is a <details> element. It works without JavaScript.
+
+import { COMPANY } from "../lib/company";
+import { HEADER_LINKS, isCurrentPage } from "../lib/navigation";
+import CallButton from "./CallButton.astro";
+import Icon from "./Icon.astro";
+
+const { pathname } = Astro.url;
+
+const links = HEADER_LINKS.map((link) => ({
+  ...link,
+  current: isCurrentPage(link.href, pathname),
+}));
+---
+
+<header class="site-header sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+  <div class="container-page flex h-16 items-center justify-between gap-2 min-[360px]:gap-3 sm:h-[4.5rem]">
+    <a href="/" class="inline-flex min-h-11 shrink-0 items-center" aria-label={`${COMPANY.brand} – pagina principală`}>
       <img
         src="/Logo.svg"
-        alt="Company Logo"
-        class="aspect-[2.5] w-[100px] object-contain sm:w-[140px]"
+        alt={`${COMPANY.brand} – saci și big bags, ${COMPANY.name}`}
+        class="h-auto w-[88px] min-[360px]:w-[104px] sm:w-[130px]"
         width="140"
         height="56"
         loading="eager"
       />
     </a>
-    <div class="flex items-center gap-3 py-1 sm:gap-4 sm:py-0">
-      <a
-        href="https://maps.app.goo.gl/GAWu84AruE7GSy628"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="flex items-center rounded-lg border border-ink p-1.5 text-ink sm:p-2 md:px-4"
-        aria-label="Locație"
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+
+    <nav aria-label="Navigare principală" class="hidden min-[1100px]:block">
+      <ul class="flex items-center gap-x-1">
+        {links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="nav-link"
+              aria-current={link.current ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <CallButton size="sm" class="sm:min-h-11 sm:px-4 sm:text-base" />
+
+      <details class="mobile-menu min-[1100px]:hidden">
+        <summary class="btn btn-secondary btn-sm min-w-11 px-2.5" aria-label="Meniu">
+          <Icon name="menu" size={22} class="icon-open" />
+          <Icon name="close" size={22} class="icon-close" />
+        </summary>
+
+        <nav
+          aria-label="Meniu mobil"
+          class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-white shadow-card"
         >
-          <path
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M5.25 10C5.25 6.27208 8.27208 3.25 12 3.25C15.7279 3.25 18.75 6.27208 18.75 10C18.75 12.8727 17.378 15.328 15.7892 17.2045C14.326 18.9326 12.7249 20.1141 12 20.6059C11.2751 20.1141 9.67404 18.9326 8.21082 17.2045C6.62195 15.328 5.25 12.8727 5.25 10ZM12 1.75C7.44365 1.75 3.75 5.44365 3.75 10C3.75 13.3632 5.35406 16.1518 7.06606 18.1738C8.78095 20.1991 10.6588 21.5211 11.3395 21.9685C11.7439 22.2342 12.2561 22.2342 12.6605 21.9685C13.3412 21.5211 15.2191 20.1991 16.9339 18.1738C18.6459 16.1518 20.25 13.3632 20.25 10C20.25 5.44365 16.5563 1.75 12 1.75ZM9.75 10C9.75 8.75736 10.7574 7.75 12 7.75C13.2426 7.75 14.25 8.75736 14.25 10C14.25 11.2426 13.2426 12.25 12 12.25C10.7574 12.25 9.75 11.2426 9.75 10ZM12 6.25C9.92893 6.25 8.25 7.92893 8.25 10C8.25 12.0711 9.92893 13.75 12 13.75C14.0711 13.75 15.75 12.0711 15.75 10C15.75 7.92893 14.0711 6.25 12 6.25Z"
-            fill="#51544D"></path>
-        </svg>
-        <span class="ml-1 hidden text-sm font-medium md:inline">Locație</span>
-      </a>
-      <a
-        href="tel:069149730"
-        class="flex items-center gap-1 rounded-lg border border-brand-dark bg-brand-dark px-4 py-1.5 text-lg text-white transition hover:bg-brand sm:gap-3 sm:px-3 sm:py-2 sm:text-2xl"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 19 22"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          class="sm:w-6 sm:object-contain"
-        >
-          <path
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M1.5 7.6875C1.5 3.44181 4.94181 0 9.1875 0C13.4332 0 16.875 3.44181 16.875 7.6875V7.98283C17.7758 8.54605 18.375 9.5468 18.375 10.6875V12.1875C18.375 13.9479 16.9479 15.375 15.1875 15.375C13.4271 15.375 12 13.9479 12 12.1875V10.6875C12 8.99098 13.3254 7.60403 14.9972 7.50559C14.9011 4.37961 12.3368 1.875 9.1875 1.875C6.03821 1.875 3.47389 4.37961 3.37779 7.50559C5.04961 7.60402 6.375 8.99098 6.375 10.6875V12.1875C6.375 13.885 5.04813 15.2725 3.375 15.3696V15.9375C3.375 17.905 4.96999 19.5 6.9375 19.5H7.5103C7.60357 18.6563 8.3189 18 9.1875 18H10.6875C11.6195 18 12.375 18.7555 12.375 19.6875C12.375 20.6195 11.6195 21.375 10.6875 21.375H9.9375H9.1875H6.9375C3.93445 21.375 1.5 18.9405 1.5 15.9375V14.8922C0.599193 14.3289 0 13.3282 0 12.1875V10.6875C0 9.5468 0.599193 8.54605 1.5 7.98283V7.6875ZM15.1875 9.375C14.4626 9.375 13.875 9.96263 13.875 10.6875V12.1875C13.875 12.9124 14.4626 13.5 15.1875 13.5C15.9124 13.5 16.5 12.9124 16.5 12.1875V10.6875C16.5 9.96263 15.9124 9.375 15.1875 9.375ZM1.875 10.6875C1.875 9.96263 2.46263 9.375 3.1875 9.375C3.91237 9.375 4.5 9.96263 4.5 10.6875V12.1875C4.5 12.9124 3.91237 13.5 3.1875 13.5C2.46263 13.5 1.875 12.9124 1.875 12.1875V10.6875Z"
-            fill="white"></path>
-        </svg>
-        <span>069 149 730</span>
-      </a>
+          <ul class="container-page flex flex-col py-2">
+            {links.map((link) => (
+              <li class="border-b border-line last:border-b-0">
+                <a
+                  href={link.href}
+                  class="flex min-h-12 items-center justify-between py-3 text-lg font-semibold text-ink"
+                  aria-current={link.current ? "page" : undefined}
+                >
+                  <span>{link.label}</span>
+                  <Icon name="arrow" size={18} class="text-ink-muted" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
     </div>
   </div>
 </header>
 
+<script is:inline>
+  // Progressive: close the mobile menu with Escape, with a click outside,
+  // or when the focus leaves the menu.
+  (() => {
+    const menu = document.querySelector("details.mobile-menu");
+
+    if (!menu) return;
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+
+    menu.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+
+      if (menu.open && next && !menu.contains(next)) menu.open = false;
+    });
+  })();
+</script>
+
+<style>
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    background: var(--color-surface);
+    color: var(--color-brand-deep);
+  }
+
+  .nav-link[aria-current="page"] {
+    color: var(--color-brand-deep);
+    box-shadow: inset 0 -3px 0 var(--color-brand);
+    border-radius: 0;
+  }
+
+  .mobile-menu a[aria-current="page"] {
+    color: var(--color-brand-dark);
+  }
+
+  /* The summary is the menu button: remove the default marker. */
+  .mobile-menu > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .mobile-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-menu :global(.icon-close),
+  .mobile-menu[open] :global(.icon-open) {
+    display: none;
+  }
+
+  .mobile-menu[open] :global(.icon-close) {
+    display: block;
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+// Short answers about the shop and the sack types, then the questions.
+// The page passes the same questions to Layout as FAQPage JSON-LD.
+
+import Faq from "../Faq.astro";
+import SectionHeading from "../SectionHeading.astro";
+import { HOME_FAQ, HOME_GUIDE_LINK, HOME_SUMMARY } from "./content";
+---
+
+<section class="section-y bg-white" aria-labelledby="pe-scurt">
+  <div class="container-page grid gap-10 lg:grid-cols-2 lg:gap-12">
+    <div class="flex flex-col gap-5">
+      <SectionHeading id="pe-scurt" title="Saci în Chișinău: pe scurt" />
+
+      <ul class="flex flex-col gap-4">
+        {HOME_SUMMARY.map((item) => (
+          <li class="summary-item">
+            <p>{item.text}</p>
+            <a href={item.link.href} class="summary-link">{item.link.label}</a>
+          </li>
+        ))}
+      </ul>
+
+      <p>
+        <a href={HOME_GUIDE_LINK.href} class="summary-link">{HOME_GUIDE_LINK.label}</a>
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-5">
+      <SectionHeading id="intrebari" title="Întrebări frecvente" />
+      <Faq items={HOME_FAQ} openFirst />
+    </div>
+  </div>
+</section>
+
+<style>
+  .summary-item {
+    padding-left: 1rem;
+    border-left: 3px solid var(--color-brand);
+  }
+
+  .summary-item p {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--color-ink-soft);
+  }
+
+  /* The link has a tall tap area. */
+  .summary-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-bottom: -0.5rem;
+    color: var(--color-brand-dark);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .summary-link:hover {
+    color: var(--color-brand-deep);
+  }
+</style>

@@ -1,8 +1,18 @@
 ---
+// The guide article /ghid/cum-alegi-sacii-pentru-legume/.
+// Text: src/lib/legume.ts. The size table reads the product front matter.
+
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import Header from "../../components/Header.astro";
-import Map from "../../components/Map.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import CallButton from "../../components/CallButton.astro";
+import CompareTable from "../../components/CompareTable.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Faq from "../../components/Faq.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import Callout from "../../components/content/Callout.astro";
+import LinkCards from "../../components/content/LinkCards.astro";
 import { SITE_URL, productPath } from "../../lib/categories";
 import {
   GUIDE_AUTHOR,
@@ -14,16 +24,26 @@ import {
   GUIDE_PATH,
   GUIDE_PRODUCT_SLUGS,
   GUIDE_SECTIONS,
-  GUIDE_SIZE_TABLE,
   GUIDE_SLUG,
+  GUIDE_TABLE_AFTER,
   GUIDE_TITLE,
+  LEGUME_CATEGORY_LINKS,
+  LEGUME_H1,
+  LEGUME_PATH,
+  assertCapacityClaims,
+  guideSizeRows,
 } from "../../lib/legume";
 
 export function getStaticPaths() {
   return [{ params: { slug: GUIDE_SLUG } }];
 }
 
-const products = (await getCollection("products"))
+const allProducts = await getCollection("products");
+const allFacts = allProducts.map((product) => product.data);
+
+assertCapacityClaims(allFacts);
+
+const products = allProducts
   .filter((product) => GUIDE_PRODUCT_SLUGS.includes(product.data.slug))
   .sort(
     (a, b) =>
@@ -32,7 +52,41 @@ const products = (await getCollection("products"))
   );
 
 const pageUrl = `${SITE_URL}${GUIDE_PATH}`;
-const pageImage = products[0] ? `${SITE_URL}${products[0].data.imgSrc}` : undefined;
+// The Article image must be 696 px wide or more. The photo of this product
+// is 1200 x 1200 px. The photos of the mesh sacks are 177 px wide.
+const ARTICLE_IMAGE_SLUG = "sac-polipropilena-50x80";
+const imageProduct = products.find((product) => product.data.slug === ARTICLE_IMAGE_SLUG);
+const pageImage = imageProduct ? `${SITE_URL}${imageProduct.data.imgSrc}` : undefined;
+
+const SIZE_TABLE_ID = "tabel-marimi";
+const PRODUCTS_ID = "produse";
+const FAQ_ID = "intrebari";
+
+const sizeTable = guideSizeRows(allFacts).map((row) => [
+  { text: row.size, href: productPath(row.slug) },
+  row.type,
+  row.capacity,
+  row.use,
+]);
+
+// The table of contents: the sections, plus the table, the products, the FAQ.
+const contents = [
+  ...GUIDE_SECTIONS.flatMap((section) => [
+    { id: section.id, label: section.heading },
+    ...(section.id === GUIDE_TABLE_AFTER
+      ? [{ id: SIZE_TABLE_ID, label: "Tabel: mărimi și capacități" }]
+      : []),
+  ]),
+  { id: PRODUCTS_ID, label: "Sacii din ghid" },
+  { id: FAQ_ID, label: "Întrebări frecvente" },
+];
+
+const dateLabel = new Date(`${GUIDE_DATE_PUBLISHED}T00:00:00Z`).toLocaleDateString("ro-RO", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -46,9 +100,8 @@ const jsonLd = {
       name: GUIDE_H1,
       description: GUIDE_DESCRIPTION,
       datePublished: GUIDE_DATE_PUBLISHED,
-      dateModified: GUIDE_DATE_PUBLISHED,
       inLanguage: "ro",
-      image: pageImage,
+      ...(pageImage ? { image: pageImage } : {}),
       author: {
         "@type": "Organization",
         name: GUIDE_AUTHOR,
@@ -72,12 +125,12 @@ const jsonLd = {
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Saci.md", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
         {
           "@type": "ListItem",
           position: 2,
-          name: "Saci pentru legume",
-          item: `${SITE_URL}/saci-pentru-legume/`,
+          name: LEGUME_H1,
+          item: `${SITE_URL}${LEGUME_PATH}`,
         },
         { "@type": "ListItem", position: 3, name: GUIDE_H1, item: pageUrl },
       ],
@@ -96,142 +149,188 @@ const jsonLd = {
   canonical={pageUrl}
   jsonLd={jsonLd}
 >
-  <Header />
 
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
-    <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Saci.md</a>
-      <span aria-hidden="true"> / </span>
-      <a href="/saci-pentru-legume/" class="hover:text-brand">Saci pentru legume</a>
-      <span aria-hidden="true"> / </span>
-      <span>{GUIDE_H1}</span>
-    </nav>
+  <section class="bg-brand-tint">
+    <div class="container-page flex flex-col gap-5 py-8 md:py-12">
+      <Breadcrumbs
+        items={[{ label: LEGUME_H1, href: LEGUME_PATH }, { label: GUIDE_H1 }]}
+      />
 
-    <article class="flex max-w-3xl flex-col gap-4">
-      <h1 class="text-3xl font-bold text-neutral-700 md:text-4xl">{GUIDE_H1}</h1>
-      <p class="text-sm text-neutral-500">
-        {GUIDE_AUTHOR} · {GUIDE_DATE_PUBLISHED}
-      </p>
-      {GUIDE_LEAD.map((paragraph) => (
-        <p class="leading-7 text-neutral-600 md:text-lg">{paragraph}</p>
-      ))}
-    </article>
-
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h2 class="text-2xl text-neutral-700">Mărimile sacilor și capacitatea lor</h2>
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-left text-sm text-neutral-600">
-          <thead>
-            <tr class="border-b border-neutral-200">
-              <th class="py-2 pr-4">Mărime</th>
-              <th class="py-2 pr-4">Tip</th>
-              <th class="py-2 pr-4">Capacitate</th>
-              <th class="py-2">Pentru ce produs</th>
-            </tr>
-          </thead>
-          <tbody>
-            {GUIDE_SIZE_TABLE.map((row) => (
-              <tr class="border-b border-neutral-100">
-                <td class="py-2 pr-4 font-medium text-neutral-700">{row.size}</td>
-                <td class="py-2 pr-4">{row.type}</td>
-                <td class="py-2 pr-4">{row.capacity}</td>
-                <td class="py-2">{row.use}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div class="flex max-w-3xl flex-col gap-4">
+        <span class="eyebrow">Ghid</span>
+        <h1 class="heading-1">{GUIDE_H1}</h1>
+        <p class="text-lead text-ink">{GUIDE_LEAD[0]}</p>
+        <p class="text-sm text-ink-muted">
+          {GUIDE_AUTHOR} · <time datetime={GUIDE_DATE_PUBLISHED}>{dateLabel}</time>
+        </p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    {GUIDE_SECTIONS.map((section) => (
-      <section class="flex max-w-3xl flex-col gap-4">
-        <h2 class="text-2xl text-neutral-700">{section.heading}</h2>
-        {section.paragraphs.map((paragraph) => (
-          <p class="leading-7 text-neutral-600">{paragraph}</p>
+  <section class="section-y bg-white">
+    <div class="container-page guide-grid">
+      <nav aria-labelledby="cuprins" class="guide-toc card">
+        <h2 id="cuprins" class="eyebrow">Cuprins</h2>
+        <ol>
+          {contents.map((item) => (
+            <li>
+              <a href={`#${item.id}`} class="guide-toc-link">{item.label}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <article class="guide-article">
+        {GUIDE_LEAD.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+
+        {GUIDE_SECTIONS.map((section) => (
+          <>
+            <section class="guide-section" aria-labelledby={section.id}>
+              <h2 id={section.id} class="heading-2">{section.heading}</h2>
+              {section.answer && <Callout>{section.answer}</Callout>}
+              {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            </section>
+
+            {section.id === GUIDE_TABLE_AFTER && (
+              <section class="guide-section" aria-labelledby={SIZE_TABLE_ID}>
+                <h2 id={SIZE_TABLE_ID} class="heading-2">Mărimile sacilor și capacitatea lor</h2>
+                <CompareTable
+                  caption="Mărimi, tip de sac și capacitate aproximativă"
+                  columns={["Mărime", "Tip", "Capacitate", "Pentru ce produs"]}
+                  rows={sizeTable}
+                />
+              </section>
+            )}
+          </>
         ))}
-      </section>
-    ))}
 
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h2 class="text-2xl text-neutral-700">Sacii din ghid, cu link la pagina produsului</h2>
-      <ul class="flex flex-col gap-2 text-neutral-600">
+        <div>
+          <CallButton size="lg" label="Sunați pentru preț" />
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-y bg-surface">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading
+        id={PRODUCTS_ID}
+        title="Sacii din ghid"
+        lead="Fiecare sac are o pagină cu dimensiuni, capacitate și preț."
+      />
+
+      <ul class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
         {products.map((product) => (
           <li>
-            <a
-              href={productPath(product.data.slug)}
-              class="font-medium text-brand hover:underline"
-            >
-              {product.data.name}
-            </a>
-            {product.data.specs && product.data.specs.length > 0 && (
-              <span> — {product.data.specs.join(", ")}</span>
-            )}
+            <ProductCard product={product.data} />
           </li>
         ))}
       </ul>
-    </section>
 
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h2 class="text-2xl text-neutral-700">Categoriile de saci de pe site</h2>
-      <ul class="flex flex-col gap-2 text-neutral-600">
-        <li>
-          <a
-            href="/categorie/polipropilena/"
-            class="font-medium text-brand hover:underline"
-          >
-            Saci din polipropilenă (rafie) pentru recolte și cereale
-          </a>
-        </li>
-        <li>
-          <a href="/categorie/plasa/" class="font-medium text-brand hover:underline">
-            Saci din plasă pentru cartofi, ceapă, morcov și fructe
-          </a>
-        </li>
-        <li>
-          <a
-            href="/categorie/polietilena/"
-            class="font-medium text-brand hover:underline"
-          >
-            Saci din polietilenă pentru nisip, gunoi și construcții
-          </a>
-        </li>
-        <li>
-          <a href="/categorie/big-bags/" class="font-medium text-brand hover:underline">
-            Saci Big Bag pentru recolte și volume mari
-          </a>
-        </li>
-        <li>
-          <a
-            href="/saci-pentru-legume/"
-            class="font-medium text-brand hover:underline"
-          >
-            Toate sacii pentru legume din catalog
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h2 class="text-2xl text-neutral-700">Întrebări frecvente</h2>
-      {GUIDE_FAQ.map((entry) => (
-        <details class="rounded-xl border border-neutral-200 bg-white p-4">
-          <summary class="cursor-pointer font-medium text-neutral-700">
-            {entry.question}
-          </summary>
-          <p class="mt-2 leading-7 text-neutral-600">{entry.answer}</p>
-        </details>
-      ))}
-    </section>
-
-    <section class="flex max-w-3xl flex-col gap-2">
-      <h2 class="text-2xl text-neutral-700">Contact și livrare în Chișinău</h2>
-      <p class="leading-7 text-neutral-600">
-        Sim Construct Grup S.R.L. Telefon: <a href="tel:+37369149730">069 149 730</a>.
-        Adresă: str. Nicolae Dimo 17/1, Chișinău, Republica Moldova. Ridicați comanda
-        de la depozit sau cereți livrare în Chișinău și în Moldova.
+      <p>
+        Pagina cu toți sacii pentru legume:
+        <a href={LEGUME_PATH}>saci pentru legume în Chișinău</a>.
       </p>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <Map />
+  <section class="section-y bg-white">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading id={FAQ_ID} title="Întrebări frecvente" />
+      <Faq items={GUIDE_FAQ} class="max-w-3xl" />
+    </div>
+  </section>
+
+  <section class="section-y bg-surface">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading title="Categoriile de saci de pe site" />
+      <LinkCards links={LEGUME_CATEGORY_LINKS} />
+    </div>
+  </section>
+
+  <ContactCta
+    title="Nu știți ce mărime vă trebuie?"
+    text="Spuneți-ne produsul și greutatea pe care o puneți într-un sac. Vă recomandăm mărimea."
+  />
 </Layout>
+
+<style>
+  /* One column on a phone. From 1024px: the contents on the left, sticky. */
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper and does not
+     make the column wider than the screen. */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    .guide-grid {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .guide-toc {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .guide-toc {
+    padding: 1rem 1.25rem;
+  }
+
+  .guide-toc ol {
+    display: flex;
+    flex-direction: column;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each link is 44px tall: a finger can tap it. */
+  .guide-toc-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .guide-toc-link:hover {
+    color: var(--color-brand-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* The text column. 44rem gives about 75 characters on a line. */
+  .guide-article {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    max-width: 44rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .guide-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* The sticky header must not cover a heading that a link jumps to. */
+  .guide-section :global(h2),
+  :global(#produse),
+  :global(#intrebari) {
+    scroll-margin-top: 6rem;
+  }
+
+  .guide-article p {
+    margin: 0;
+  }
+</style>

@@ -1,14 +1,32 @@
 ---
-import Category from "./Category.astro";
-import { selectCategories } from "../lib/categories";
+// The catalog of the home page: a heading, the links to the categories,
+// then one section of product cards for each category.
 
-const allCategories = selectCategories(
-  Object.values(
-    import.meta.glob("../../content/categories/*.md", { eager: true }),
-  ) as any[],
-);
+import CategoriesNavigation from "./CategoriesNavigation.astro";
+import Category from "./Category.astro";
+import SectionHeading from "./SectionHeading.astro";
+import { countLabel, type CatalogGroup } from "./home/content";
+
+interface Props {
+  groups: CatalogGroup[];
+}
+
+const { groups } = Astro.props;
+
+const productCount = groups.reduce((total, group) => total + group.products.length, 0);
 ---
 
-<main id="catalog">
-    {allCategories.map((category, index) => <Category category={category} index={index} />)}
-</main>
+<div>
+  <section id="catalog" class="bg-surface pt-10 pb-8 md:pt-14" aria-labelledby="catalog-heading">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading
+        id="catalog-heading"
+        title="Catalog de saci"
+        lead={`${countLabel(productCount)} în ${groups.length} categorii. Alegeți un produs pentru detalii.`}
+      />
+      <CategoriesNavigation groups={groups} />
+    </div>
+  </section>
+
+  {groups.map((group, index) => <Category group={group} tinted={index % 2 === 1} />)}
+</div>

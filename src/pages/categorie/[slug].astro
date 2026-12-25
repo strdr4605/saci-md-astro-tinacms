@@ -1,15 +1,25 @@
 ---
+// The page of one category, at /categorie/<slug>/.
+// Order: answer, size table, product grid, advice, questions, contact.
+// The copy comes from CATEGORY_PAGES. The company facts come from company.ts.
+
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import Header from "../../components/Header.astro";
-import Map from "../../components/Map.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import CallButton from "../../components/CallButton.astro";
+import CompareTable from "../../components/CompareTable.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Faq from "../../components/Faq.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { ASSUMPTIONS, COMPANY } from "../../lib/company";
 import {
   CATEGORY_PAGES,
   SITE_URL,
   categoryPagePath,
   productPath,
 } from "../../lib/categories";
-import IMAGE_SIZES from "../../lib/image-sizes.json";
+import { LEGUME_H1, LEGUME_PATH } from "../../lib/legume";
+import { byProductName, compareTable } from "../../lib/products";
 
 export function getStaticPaths() {
   return CATEGORY_PAGES.map((page) => ({
@@ -22,7 +32,26 @@ const { page } = Astro.props;
 
 const products = (await getCollection("products"))
   .filter((product) => product.data.categoryPath === page.categoryPath)
-  .sort((a, b) => a.data.name.localeCompare(b.data.name, "ro", { numeric: true }));
+  .sort(byProductName);
+
+const categories = await getCollection("categories");
+
+// The short name of the category, for example "Plasă".
+const categoryName =
+  categories.find((category) => category.filePath === page.categoryPath)?.data
+    .name ?? page.h1;
+
+const sizeTable = compareTable(products.map((product) => product.data));
+
+const hasPrice = products.some((product) => product.data.price);
+
+const callLabel = hasPrice
+  ? "Sunați pentru comandă"
+  : "Sunați pentru preț și comandă";
+
+const hours = ASSUMPTIONS.openingHours;
+
+// ------------------------------------------------------------ head data
 
 const pageUrl = `${SITE_URL}${categoryPagePath(page.slug)}`;
 const pageImage = products[0] ? `${SITE_URL}${products[0].data.imgSrc}` : undefined;
@@ -51,10 +80,23 @@ const jsonLd = {
         url: `${SITE_URL}${productPath(product.data.slug)}`,
       })),
     },
+    ...(page.faq.length > 0
+      ? [
+          {
+            "@type": "FAQPage",
+            "@id": `${pageUrl}#faq`,
+            mainEntity: page.faq.map((entry) => ({
+              "@type": "Question",
+              name: entry.question,
+              acceptedAnswer: { "@type": "Answer", text: entry.answer },
+            })),
+          },
+        ]
+      : []),
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Saci.md", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
         { "@type": "ListItem", position: 2, name: page.h1, item: pageUrl },
       ],
     },
@@ -71,57 +113,116 @@ const jsonLd = {
   canonical={pageUrl}
   jsonLd={jsonLd}
 >
-  <Header />
+  <section class="bg-white pt-6 pb-10 md:pb-16">
+    <div class="container-page">
+      <Breadcrumbs items={[{ label: page.h1 }]} />
 
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
-    <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Saci.md</a>
-      <span aria-hidden="true"> / </span>
-      <span>{page.h1}</span>
-    </nav>
+      <div class="mt-6 flex max-w-3xl flex-col gap-5">
+        <p class="eyebrow">{categoryName} · {products.length} produse</p>
+        <h1 class="heading-1">{page.h1}</h1>
+        <p class="text-lead">{page.intro}</p>
 
-    <section class="flex max-w-3xl flex-col gap-4">
-      <h1 class="text-3xl font-bold text-neutral-700 md:text-4xl">{page.h1}</h1>
-      <p>
-        Nu sunteți sigur ce sac să alegeți? Citiți
-        <a href="/saci-pentru-legume/" class="font-medium text-brand underline">
-          ce sac se potrivește pentru legume
-        </a>
-        și ce mărime trebuie să alegeți.
-      </p>
-      {page.paragraphs.map((paragraph) => (
-        <p class="leading-7 text-neutral-600 md:text-lg">{paragraph}</p>
-      ))}
-    </section>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <CallButton size="lg" label={callLabel} class="category-call" />
+          <a href="#marimi" class="tap-link">Vedeți mărimile</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <section class="flex flex-col gap-6">
-      <h2 class="text-2xl text-neutral-700">Produse din această categorie</h2>
-      <ul class="flex flex-col flex-wrap items-center gap-6 md:flex-row md:items-stretch">
-        {products.map((product) => (
+  <section id="marimi" class="section-y bg-surface">
+    <div class="container-page flex flex-col gap-6">
+      <h2 class="heading-2">Mărimi și capacitate</h2>
+
+      <CompareTable
+        caption={`${categoryName}: mărimi, capacitate și prețuri`}
+        columns={sizeTable.columns}
+        rows={sizeTable.rows}
+      />
+
+      {ASSUMPTIONS.dimensionsNote && (
+        <p class="text-sm text-ink-muted">{ASSUMPTIONS.dimensionsNote}</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section-y bg-white">
+    <div class="container-page flex flex-col gap-6">
+      <h2 class="heading-2">Produse din această categorie</h2>
+
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {products.map((product, index) => (
           <li>
-            <a href={productPath(product.data.slug)} class="flex w-72 flex-col gap-3">
-              <div class="relative flex h-72 w-72 items-center justify-center rounded-2xl border border-neutral-200 bg-white p-3 transition hover:border-brand">
-                <img
-                  class="h-full w-full object-contain"
-                  src={product.data.imgSrc}
-                  alt={product.data.name}
-                  loading="lazy"
-                  width={IMAGE_SIZES[product.data.imgSrc]?.[0]}
-                  height={IMAGE_SIZES[product.data.imgSrc]?.[1]}
-                />
-                {product.data.outOfStock && (
-                  <span class="absolute right-2 top-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                    Stoc temporar epuizat
-                  </span>
-                )}
-              </div>
-              <h3 class="text-xl">{product.data.name}</h3>
-            </a>
+            <ProductCard
+              product={product.data}
+              loading={index < 4 ? "eager" : "lazy"}
+            />
           </li>
         ))}
       </ul>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <Map />
+  <section class="section-y bg-surface">
+    <div class="container-page">
+      <div class="flex max-w-3xl flex-col gap-4">
+        <h2 class="heading-2">Cum alegeți sacul potrivit</h2>
+
+        {page.paragraphs.map((paragraph) => (
+          <p class="text-ink-soft">{paragraph}</p>
+        ))}
+
+        <p class="text-ink-soft">
+          Ridicați comanda de la depozitul din {COMPANY.address}.
+          {hours && ` Program: ${hours.label}.`}
+          {ASSUMPTIONS.delivery && ` ${ASSUMPTIONS.delivery}`}
+        </p>
+
+        <p class="text-ink-soft">
+          Căutați un sac pentru cartofi, ceapă sau morcov? Citiți pagina
+          <a href={LEGUME_PATH}>{LEGUME_H1}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {page.faq.length > 0 && (
+    <section class="section-y bg-white">
+      <div class="container-page">
+        <div class="flex max-w-3xl flex-col gap-6">
+          <h2 class="heading-2">Întrebări frecvente</h2>
+          <Faq items={page.faq} openFirst />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <ContactCta />
 </Layout>
+
+<style>
+  /* The link has a tap height of 44 px. */
+  .tap-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: 0.75rem;
+    font-weight: 600;
+    color: var(--color-brand-deep);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* A long label can wrap on a narrow screen. */
+  :global(.category-call) {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  @media (max-width: 639px) {
+    :global(.category-call) {
+      width: 100%;
+    }
+  }
+</style>

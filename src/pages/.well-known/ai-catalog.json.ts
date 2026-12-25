@@ -1,12 +1,13 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { categoryFeedUrls } from "../../lib/categories";
-import { LEGUME_H1 } from "../../lib/legume";
+import { COMPANY } from "../../lib/company";
+import { SITE_URL, categoryFeedUrls, productPath } from "../../lib/categories";
+import { GUIDE_H1, GUIDE_PATH, LEGUME_H1, LEGUME_PATH } from "../../lib/legume";
 import { WHOLESALE_NOTE, formatPrice } from "../../lib/pricing";
 
 export const prerender = true;
 
-const SITE = "https://saci.md";
+const SITE = SITE_URL;
 
 // URN-safe identifier: ASCII, lowercase, dashes only
 const slugify = (value: string) =>
@@ -17,40 +18,46 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+// The search phrases of each category. The key is the `name` of the category
+// in content/categories/. A category that is not here gets its own name.
 const queries: Record<string, string[]> = {
   Polipropilenă: [
-    "saci albi din polipropilenă",
+    "saci polipropilenă 50x100",
     "saci pentru zahăr și făină",
     "saci rafie 50x80",
   ],
   Polietilenă: [
     "saci de polietilenă pentru gunoi",
-    "folie pentru materiale de construcții",
+    "saci de polietilenă pentru nisip",
     "saci PE 50x80",
   ],
   Plasă: [
     "saci plasă pentru fructe și legume",
     "rașchel 30x34",
-    "saci mesh pentru cireșe",
+    "saci plasă 40x58",
   ],
   "Big bags": [
-    "big bags FIBC",
-    "saci jumbo 90x90x110",
+    "saci big bag 90x90x90",
+    "saci big bag 1 tonă",
     "containere flexibile pentru cereale",
   ],
-  "Plasă tubulară si stretch": [
+  "Plasă tubulară și stretch": [
     "plasă tubulară pentru ambalare",
     "stretch film pentru paletizare",
     "folie de împachetat palete",
   ],
-  Altele: ["alte produse de ambalare", "saci și consumabile diverse"],
 };
 
 export const GET: APIRoute = async () => {
   const products = await getCollection("products");
   const categories = await getCollection("categories");
 
-  const categoryEntries = categories.map((category) => ({
+  // A category without products is not in the catalog.
+  const usedCategories = categories.filter((category) =>
+    products.some((product) => product.data.categoryPath === category.filePath),
+  );
+
+  const categoryEntries = usedCategories.map((category) => ({
     identifier: `urn:air:saci.md:category:${slugify(category.data.name)}`,
     displayName: `${category.data.name} — catalog saci.md`,
     type: "text/html",
@@ -64,10 +71,9 @@ export const GET: APIRoute = async () => {
     identifier: `urn:air:saci.md:product:${slugify(product.data.slug)}`,
     displayName: product.data.name,
     type: "text/html",
-    url: `${SITE}/${encodeURIComponent(product.data.slug)}`,
+    url: `${SITE}${productPath(product.data.slug)}`,
     representativeQueries: [
       product.data.name.toLowerCase(),
-      `${product.data.name.toLowerCase()} preț`,
       `specificații ${product.data.name.toLowerCase()}`,
     ],
     price: product.data.price ? product.data.price / 100 : null,
@@ -75,14 +81,14 @@ export const GET: APIRoute = async () => {
       ? formatPrice(product.data.price, product.data.unit)
       : null,
     currency: "MDL",
-    unit: product.data.unit || "buc",
+    unit: product.data.unit ?? (product.data.pack ? "set" : null),
     wholesaleNote: WHOLESALE_NOTE,
   }));
 
   const catalog = {
     specVersion: "1.0",
     host: {
-      displayName: "Sim Construct Grup S.R.L. (saci.md)",
+      displayName: `${COMPANY.legalName} (${COMPANY.brand})`,
       identifier: "did:web:saci.md",
     },
     entries: [
@@ -121,11 +127,31 @@ export const GET: APIRoute = async () => {
         identifier: "urn:air:saci.md:page:saci-pentru-legume",
         displayName: `${LEGUME_H1} — saci.md`,
         type: "text/html",
-        url: `${SITE}/saci-pentru-legume/`,
+        url: `${SITE}${LEGUME_PATH}`,
         representativeQueries: [
           "saci pentru legume Chișinău",
           "saci pentru cartofi, ceapă și morcov",
           "de unde cumpăr saci pentru legume",
+        ],
+      },
+      {
+        identifier: "urn:air:saci.md:page:ghid-saci-pentru-legume",
+        displayName: `${GUIDE_H1} — saci.md`,
+        type: "text/html",
+        url: `${SITE}${GUIDE_PATH}`,
+        representativeQueries: [
+          "cum aleg saci pentru legume",
+          "ce mărime de sac aleg pentru legume",
+        ],
+      },
+      {
+        identifier: "urn:air:saci.md:page:contact",
+        displayName: "Contact — saci.md",
+        type: "text/html",
+        url: `${SITE}/contact/`,
+        representativeQueries: [
+          "contact saci.md",
+          "telefon și adresă depozit saci Chișinău",
         ],
       },
       ...categoryEntries,

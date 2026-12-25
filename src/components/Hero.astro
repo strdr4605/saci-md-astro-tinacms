@@ -1,57 +1,140 @@
-<section
-  class="relative isolate overflow-hidden"
->
-  <img
-    src="/hero-warehouse.webp"
-    alt="Saci din polipropilenă și Big Bag pe palet în depozit"
-    class="absolute inset-0 -z-20 h-full w-full object-cover object-[78%_center] sm:object-center"
-    width="1976"
-    height="796"
-    loading="eager"
-    fetchpriority="high"
-  />
-  <div class="absolute inset-0 -z-10 bg-[#232619]/70 sm:hidden"></div>
-  <div
-    class="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#232619]/90 via-[#232619]/55 to-[#232619]/10 sm:block"
-  >
-  </div>
+---
+// The first block of the home page: what we sell, where, and how to order.
+// Phone: the text is on a dark band and the photo is below it.
+// From 640 px: the photo is the background and the text is on its dark side.
+// The photo is the largest element of the first screen. The phone gets a
+// small crop of it, so the page shows fast.
 
-  <div class="flex min-h-[440px] items-center sm:min-h-[520px] lg:min-h-[560px]">
-    <div
-      class="w-full max-w-[680px] px-6 py-12 text-white sm:px-10 sm:py-16 lg:px-24"
-    >
-      <h1
-        class="text-[40px] leading-[64px] font-bold max-md:leading-[52px] sm:text-[48px] md:text-[52px] lg:text-[56px]"
-      >
-        Saci și Big Bag-uri
+import { LEGUME_LINK } from "../lib/navigation";
+import CallButton from "./CallButton.astro";
+import Icon from "./Icon.astro";
+import { HOME_H1, HOME_LEAD } from "./home/content";
+
+// Each word stays on one line, so "Bag-uri" does not break at the hyphen.
+const titleWords = HOME_H1.split(" ");
+
+// Each file with its natural size. The browser keeps the space before the load.
+const PHOTO = { src: "/hero-warehouse.webp", width: 1976, height: 796 };
+const PHOTO_MEDIUM = { src: "/hero-warehouse-1200.webp", width: 1200 };
+const PHOTO_PHONE = { src: "/hero-warehouse-mobile.webp", width: 800, height: 600 };
+---
+
+<section class="relative isolate overflow-hidden bg-night text-white">
+  <div class="container-page flex items-center py-9 sm:min-h-[30rem] sm:py-16 lg:min-h-[34rem]">
+    <div class="flex max-w-xl flex-col gap-5">
+      <h1 class="heading-1 text-white">
+        {titleWords.map((word) => (
+          <Fragment>
+            <span class="whitespace-nowrap">{word}</span>{" "}
+          </Fragment>
+        ))}
       </h1>
-      <p class="mt-4 text-xl text-white sm:text-2xl">
-        Polipropilenă, polietilenă și plasă pentru agricultură, construcții și
-        uz gospodăresc
-      </p>
+      <p class="text-lg text-white/90 sm:text-xl">{HOME_LEAD}</p>
 
-      <div class="mt-8 flex flex-wrap items-center gap-3">
-        <a
-          href="#categories-nav"
-          class="flex items-center gap-2 rounded-lg bg-brand-dark px-6 py-3.5 text-lg font-semibold text-white shadow-sm transition hover:bg-brand"
-        >
-          <span>Vezi produsele</span>
-          <img
-            src="/arrowDown.svg"
-            alt=""
-            class="w-5 shrink-0 object-contain"
-            width="24"
-            height="25"
-            loading="lazy"
-          />
-        </a>
-        <a
-          href="/saci-pentru-legume/"
-          class="flex items-center gap-2 rounded-lg border border-white/70 px-6 py-3.5 text-lg font-semibold text-white transition hover:bg-white/10"
-        >
-          <span>Saci pentru legume</span>
-        </a>
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <CallButton size="lg" variant="inverse" label="Sunați" />
+        <a href="#catalog" class="btn btn-lg btn-outline-inverse">Vedeți catalogul</a>
       </div>
+
+      <a href={LEGUME_LINK.href} class="hero-link">
+        <span>{LEGUME_LINK.label}</span>
+        <Icon name="arrow" size={18} />
+      </a>
     </div>
   </div>
+
+  <picture>
+    <source
+      media="(min-width: 640px)"
+      srcset={`${PHOTO_MEDIUM.src} ${PHOTO_MEDIUM.width}w, ${PHOTO.src} ${PHOTO.width}w`}
+      sizes="100vw"
+      width={PHOTO.width}
+      height={PHOTO.height}
+    />
+    <source srcset={PHOTO_PHONE.src} width={PHOTO_PHONE.width} height={PHOTO_PHONE.height} />
+    <img
+      class="hero-photo"
+      src={PHOTO.src}
+      alt="Saci din polipropilenă și un sac Big Bag pe palet, în depozit"
+      width={PHOTO.width}
+      height={PHOTO.height}
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+
+  <div class="hero-shade" aria-hidden="true"></div>
 </section>
+
+<style>
+  /* Phone: a block below the text. The shape is that of the phone crop. */
+  .hero-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .hero-shade {
+    display: none;
+  }
+
+  .hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    align-self: flex-start;
+    min-height: 2.75rem;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hero-link:hover {
+    color: var(--color-brand);
+  }
+
+  @media (min-width: 640px) {
+    /* The photo fills the band. The sacks stay on the right side. */
+    .hero-photo {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: 72% center;
+    }
+
+    /* The dark side under the text gives the text its contrast. */
+    .hero-shade {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        to right,
+        rgb(35 38 25 / 0.94) 0%,
+        rgb(35 38 25 / 0.88) 60%,
+        rgb(35 38 25 / 0.45) 100%
+      );
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-photo {
+      object-position: center;
+    }
+
+    .hero-shade {
+      background: linear-gradient(
+        to right,
+        rgb(35 38 25 / 0.92) 0%,
+        rgb(35 38 25 / 0.7) 40%,
+        rgb(35 38 25 / 0.05) 70%
+      );
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+// The phone button. It is a tel: link with the phone number of company.ts.
+// Usage: <CallButton />  <CallButton size="lg" label="Sunați pentru preț" />
+
+import { COMPANY } from "../lib/company";
+import Icon from "./Icon.astro";
+
+interface Props {
+  // Text before the number. Default: none, the button shows only the number.
+  label?: string;
+  size?: "sm" | "md" | "lg";
+  variant?: "primary" | "secondary" | "inverse";
+  // Set to false to show only the label, without the number.
+  showNumber?: boolean;
+  class?: string;
+}
+
+const {
+  label,
+  size = "md",
+  variant = "primary",
+  showNumber = true,
+  class: className = "",
+} = Astro.props;
+
+const SIZE_CLASS = { sm: "btn-sm", md: "", lg: "btn-lg" };
+const ICON_SIZE = { sm: 16, md: 18, lg: 22 };
+
+const text = [label, showNumber ? COMPANY.phoneDisplay : null]
+  .filter(Boolean)
+  .join(showNumber && label ? ": " : "");
+---
+
+<a
+  href={COMPANY.telHref}
+  class:list={["btn", `btn-${variant}`, SIZE_CLASS[size], className]}
+  data-call-button
+>
+  <Icon name="phone" size={ICON_SIZE[size]} />
+  <span>{text}</span>
+</a>

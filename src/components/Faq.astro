@@ -1,0 +1,111 @@
+---
+// A list of questions and answers. Each item is a <details> element:
+// the answer is in the HTML, so search engines and screen readers read it.
+// This component does not write FAQPage JSON-LD. The page passes that to Layout.
+// Usage: <Faq items={LEGUME_FAQ} />  or  <Faq items={faq} openFirst />
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  // Open the first item on load.
+  openFirst?: boolean;
+  class?: string;
+}
+
+const { items, openFirst = false, class: className = "" } = Astro.props;
+---
+
+<div class:list={["faq", className]}>
+  {items.map((item, index) => (
+    <details class="faq-item" open={openFirst && index === 0}>
+      <summary>
+        <h3>{item.question}</h3>
+        <span class="faq-mark" aria-hidden="true"></span>
+      </summary>
+      <p>{item.answer}</p>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .faq-item + .faq-item {
+    border-top: 1px solid var(--color-line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.875rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    background: var(--color-surface);
+  }
+
+  /* The ring must stay inside the box: the box hides its overflow. */
+  summary:focus-visible {
+    outline-offset: -3px;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  /* A plus sign that becomes a minus sign when the item is open. */
+  .faq-mark {
+    position: relative;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-brand-dark);
+  }
+
+  .faq-mark::before,
+  .faq-mark::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transition: transform 0.15s;
+  }
+
+  .faq-mark::after {
+    transform: rotate(90deg);
+  }
+
+  .faq-item[open] .faq-mark::after {
+    transform: rotate(0deg);
+  }
+
+  p {
+    margin: 0;
+    padding: 0 1.25rem 1.125rem;
+    max-width: 68ch;
+  }
+</style>

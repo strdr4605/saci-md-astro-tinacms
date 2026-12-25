@@ -1,26 +1,54 @@
 ---
+// The page of one product: photo, facts, price, phone button, delivery,
+// and the table of the other products of the same category.
+
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
-import Map from "../components/Map.astro";
-import { formatPriceBlock, formatPriceValue } from "../lib/pricing";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import CallButton from "../components/CallButton.astro";
+import CompareTable from "../components/CompareTable.astro";
+import ContactCta from "../components/ContactCta.astro";
+import Icon from "../components/Icon.astro";
+import ProductCard from "../components/ProductCard.astro";
+import SpecTable from "../components/SpecTable.astro";
+import { ASSUMPTIONS, COMPANY } from "../lib/company";
 import {
   CATEGORY_PAGES,
   SITE_URL,
+  categoryAnchor,
   categoryPagePath,
   productPath,
 } from "../lib/categories";
+import { formatPriceBlock, formatPriceValue } from "../lib/pricing";
+import {
+  byProductName,
+  capacityLabel,
+  compareTable,
+  productChips,
+  productParagraphs,
+  productSchemaFacts,
+  productSpecNotes,
+  productSpecRows,
+} from "../lib/products";
 import IMAGE_SIZES from "../lib/image-sizes.json";
 
-// The use of the products, per category file. The description meta names it.
+// The use of each category, for the description meta. The description gives
+// the facts of the product first. It gives the use as a fact of the category.
+// scripts/seo-check.mjs (PRODUCT_USE) needs these words.
 const CATEGORY_USE: Record<string, string> = {
-  "content/categories/Polipropilena.md": "pentru cartofi, cereale și făină",
-  "content/categories/Plasa.md": "pentru legume și fructe",
-  "content/categories/Polietilena.md": "pentru nisip, pietriș și gunoi",
-  "content/categories/Big-bags.md": "pentru cereale, nisip și deșeuri",
+  "content/categories/Polipropilena.md": "saci pentru cartofi și cereale",
+  "content/categories/Plasa.md": "saci pentru legume și fructe",
+  "content/categories/Polietilena.md": "saci pentru nisip și gunoi",
+  "content/categories/Big-bags.md": "saci pentru cereale și nisip",
   "content/categories/Plasa-tubulara-si-stretch.md":
-    "pentru ambalare și paletizare",
+    "produse pentru ambalare și paletizare",
 };
+
+// The longest description that scripts/seo-check.mjs accepts.
+const DESCRIPTION_MAX = 160;
+
+// A photo smaller than this is shown at its natural size, in a small tile.
+const SMALL_PHOTO_WIDTH = 400;
 
 export async function getStaticPaths() {
   const products = await getCollection("products");
@@ -32,65 +60,102 @@ export async function getStaticPaths() {
 }
 
 const { product } = Astro.props;
+const data = product.data;
+
+// ------------------------------------------------------------- category
 
 const categories = await getCollection("categories");
 
-const category = categories.find(
-  (c) => c.filePath === product.data.categoryPath,
-);
-
+const category = categories.find((item) => item.filePath === data.categoryPath);
 const categoryName = category?.data.name ?? "Saci";
 
-const allProducts = await getCollection("products");
-
-const byName = (a: any, b: any) =>
-  a.data.name.localeCompare(b.data.name, "ro", { numeric: true });
-
-// The other products of the same category, then the rest of the catalog.
-const sameCategory = allProducts
-  .filter((item: any) => item.data.categoryPath === product.data.categoryPath)
-  .filter((item: any) => item.data.slug !== product.data.slug)
-  .sort(byName);
-
-const otherCategory = allProducts
-  .filter((item: any) => item.data.categoryPath !== product.data.categoryPath)
-  .sort(byName);
-
-const related = [...sameCategory, ...otherCategory].slice(
-  0,
-  Math.max(4, sameCategory.length),
-);
-
-// Product-specific data
-const price = product.data.price;
-const unit = product.data.unit;
-
-const [priceLine, wholesaleNote] = formatPriceBlock(price, unit).split("\n");
-
-const priceText = price ? `${formatPriceValue(price)} lei` : "";
-
-const pageTitle = `${product.data.name}${priceText ? ` – ${priceText}` : ""} – Chișinău | Saci.md`;
-
-const use = CATEGORY_USE[product.data.categoryPath] ?? "pentru ambalare";
-
-const pageDescription = `${product.data.name} – ${use} în Chișinău. Ridicare de la str. Nicolae Dimo 17/1 sau livrare în Moldova.`;
-
-// The slug of a product can hold spaces. The URL stays encoded.
-const pageUrl = `${SITE_URL}${productPath(product.data.slug)}`;
-const pageImage = `https://saci.md${product.data.imgSrc}`;
-
-// The breadcrumb. Four categories have a page. The others keep the home anchor.
+// Four categories have a page. The others keep the anchor of the home page.
 const categoryPage = CATEGORY_PAGES.find(
-  (item) => item.categoryPath === product.data.categoryPath,
+  (item) => item.categoryPath === data.categoryPath,
 );
 
 const categoryHref = categoryPage
   ? categoryPagePath(categoryPage.slug)
-  : `/#${encodeURIComponent(categoryName)}`;
+  : `/#${categoryAnchor(categoryName)}`;
 
-const categoryUrl = `${SITE_URL}${categoryHref}`;
+// ------------------------------------------------------- other products
 
-// Generate Product structured data
+const allProducts = (await getCollection("products")).sort(byProductName);
+
+const sameCategory = allProducts.filter(
+  (item: any) => item.data.categoryPath === data.categoryPath,
+);
+
+// The table has all products of the category. The row of this page has no link.
+const sizeTable = compareTable(
+  sameCategory.map((item: any) => item.data),
+  data.slug,
+);
+
+const hasSizes = sameCategory.some((item: any) => item.data.size);
+
+const tableTitle = hasSizes
+  ? `Alte mărimi din categoria ${categoryName}`
+  : `Alte produse din categoria ${categoryName}`;
+
+// A small category gets cards of other categories: one product per category.
+const otherCategories = sameCategory.length < 3 ? firstOfEachCategory() : [];
+
+// ----------------------------------------------------------- page facts
+
+const price = data.price;
+const [priceLine, wholesaleNote] = formatPriceBlock(price, data.unit).split("\n");
+
+const callLabel = price
+  ? "Sunați pentru comandă"
+  : "Sunați pentru preț și comandă";
+
+const chips = productChips(data);
+const specRows = productSpecRows(data);
+const specNotes = productSpecNotes(data);
+const paragraphs = productParagraphs(product.body);
+
+const [imageWidth, imageHeight] =
+  (IMAGE_SIZES as Record<string, number[]>)[data.imgSrc] ?? [];
+
+const isSmallPhoto = imageWidth !== undefined && imageWidth < SMALL_PHOTO_WIDTH;
+
+const hours = ASSUMPTIONS.openingHours;
+
+// ------------------------------------------------------------ head data
+
+const priceText = price ? `${formatPriceValue(price)} lei` : "";
+
+const pageTitle = `${data.name}${priceText ? ` – ${priceText}` : ""} – Chișinău | Saci.md`;
+
+// The facts of this product, from its fields: name, size, capacity, pack.
+const ownFacts = [
+  data.name,
+  data.size,
+  data.capacityKg ? capacityLabel(data.capacityKg) : undefined,
+  data.pack,
+]
+  .filter(Boolean)
+  .join(", ");
+
+const categoryUse = CATEGORY_USE[data.categoryPath];
+
+const descriptionParts = [
+  `${ownFacts} în Chișinău.`,
+  categoryUse ? `Categoria ${categoryName}: ${categoryUse}.` : "",
+  `Sunați ${COMPANY.phoneDisplay}.`,
+].filter(Boolean);
+
+// The call sentence is left out when the text is too long.
+const pageDescription =
+  descriptionParts.join(" ").length <= DESCRIPTION_MAX
+    ? descriptionParts.join(" ")
+    : descriptionParts.slice(0, -1).join(" ");
+
+// The slug of a product can hold spaces. The URL stays encoded.
+const pageUrl = `${SITE_URL}${productPath(data.slug)}`;
+const pageImage = `${SITE_URL}${data.imgSrc}`;
+
 const productJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -98,26 +163,19 @@ const productJsonLd = {
       "@type": "Product",
       "@id": `${pageUrl}#product`,
       url: pageUrl,
-      name: product.data.name,
-      description: product.body,
+      name: data.name,
+      description: product.body?.trim(),
       image: pageImage,
-      brand: {
-        "@type": "Brand",
-        name: "Sim Construct Grup",
-      },
-      manufacturer: {
-        "@type": "Organization",
-        name: "Sim Construct Grup S.R.L.",
-        url: "https://saci.md",
-      },
-      category: category?.body || "Saci",
+      category: categoryName,
+      ...productSchemaFacts(data),
+      // An offer is written only when the product has a price.
       ...(price
         ? {
             offers: {
               "@type": "Offer",
               price: formatPriceValue(price),
               priceCurrency: "MDL",
-              availability: product.data.outOfStock
+              availability: data.outOfStock
                 ? "https://schema.org/OutOfStock"
                 : "https://schema.org/InStock",
               url: pageUrl,
@@ -129,114 +187,295 @@ const productJsonLd = {
       "@type": "BreadcrumbList",
       "@id": `${pageUrl}#breadcrumb`,
       itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: `${SITE_URL}/`,
-        },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
         {
           "@type": "ListItem",
           position: 2,
           name: categoryName,
-          item: categoryUrl,
+          item: `${SITE_URL}${categoryHref}`,
         },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: product.data.name,
-          item: pageUrl,
-        },
+        { "@type": "ListItem", position: 3, name: data.name, item: pageUrl },
       ],
     },
   ],
 };
+
+// -------------------------------------------------------------- details
+
+// The first product of each category that has a page, without this category.
+function firstOfEachCategory() {
+  return CATEGORY_PAGES.filter(
+    (page) => page.categoryPath !== data.categoryPath,
+  )
+    .map((page) =>
+      allProducts.find((item: any) => item.data.categoryPath === page.categoryPath),
+    )
+    .filter(Boolean);
+}
 ---
 
 <Layout
   title={pageTitle}
   description={pageDescription}
-  keywords={`${product.data.name}, ${categoryName}, Moldova, Chișinău, saci.md`}
-  ogTitle={product.data.name}
+  ogTitle={data.name}
   ogDescription={pageDescription}
   ogImage={pageImage}
   ogType="product"
   canonical={pageUrl}
   jsonLd={productJsonLd}
 >
-  <Header />
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
-    <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Home</a>
-      <span aria-hidden="true"> / </span>
-      <a href={categoryHref} class="hover:text-brand">{categoryName}</a>
-      <span aria-hidden="true"> / </span>
-      <span>{product.data.name}</span>
-    </nav>
-
-    <div class="flex flex-col items-center md:flex-row md:gap-14">
-      <img
-        class="h-96 md:h-[560px]"
-        src={product.data.imgSrc}
-        alt={product.data.name}
-        loading="lazy"
-        width={IMAGE_SIZES[product.data.imgSrc]?.[0]}
-        height={IMAGE_SIZES[product.data.imgSrc]?.[1]}
+  <section class="bg-white pt-6 pb-10 md:pb-16">
+    <div class="container-page">
+      <Breadcrumbs
+        items={[{ label: categoryName, href: categoryHref }, { label: data.name }]}
       />
-      <article class="flex flex-col gap-5">
-        <div class="flex flex-col gap-3 border-b border-b-neutral-300 pb-5">
-          <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-2">
-            <h1 class="text-3xl font-bold text-neutral-600 md:text-4xl">
-              {product.data.name}
-            </h1>
-            {product.data.outOfStock && (
-              <span class="w-fit rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">
-                Stoc temporar epuizat
-              </span>
-            )}
-          </div>
-          <div class="flex flex-col gap-1">
-            <p class="text-xl font-semibold text-green-700/90">{priceLine}</p>
-            {wholesaleNote && (
-              <p class="text-sm text-neutral-500">{wholesaleNote}</p>
-            )}
-          </div>
-          <p class="leading-6 text-neutral-600 md:text-xl md:leading-9">
-            {product.body}
-          </p>
+
+      <article class="product-layout mt-6">
+        <div class:list={["product-media", { "product-media-small": isSmallPhoto }]}>
+          <img
+            src={data.imgSrc}
+            alt={data.name}
+            width={imageWidth}
+            height={imageHeight}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
         </div>
 
-        <div class="flex flex-col gap-3 border-b border-b-neutral-300 pb-5">
-          <ul
-            class="flex list-disc flex-col gap-2 pl-5 leading-6 text-neutral-600 md:text-lg"
-          >
-            {product.data.specs?.map((spec: any) => <li>{spec}</li>)}
-          </ul>
-          <p class="text-neutral-600 md:text-lg">
-            Prețuri și comenzi: 069 149 730
-          </p>
+        <div class="flex min-w-0 flex-col gap-6">
+          <header class="flex flex-col gap-3">
+            <p class="eyebrow">
+              <a href={categoryHref} class="tap-link">{categoryName}</a>
+            </p>
+            <h1 class="heading-1">{data.name}</h1>
+
+            {chips.length > 0 && (
+              <ul class="flex flex-wrap gap-2">
+                {chips.map((chip) => <li class="chip">{chip}</li>)}
+              </ul>
+            )}
+          </header>
+
+          <div class="product-buy">
+            <div>
+              <p class="product-price">{priceLine}</p>
+              {wholesaleNote && (
+                <p class="text-sm text-ink-muted">{wholesaleNote}</p>
+              )}
+              {!price && (
+                <p class="text-sm text-ink-muted">
+                  Spuneți-ne cantitatea. Vă comunicăm prețul și stocul la telefon.
+                </p>
+              )}
+            </div>
+
+            <CallButton size="lg" label={callLabel} class="product-call" />
+
+            {data.outOfStock && (
+              <p class="product-stock">
+                Stoc temporar epuizat. Sunați pentru data la care revine în stoc.
+              </p>
+            )}
+          </div>
+
+          {specRows.length > 0 && <SpecTable rows={specRows} caption="Date tehnice" />}
+
+          <div class="flex flex-col gap-3">
+            <h2 class="heading-3">Descriere</h2>
+            {paragraphs.map((paragraph) => (
+              <p class="text-ink-soft">{paragraph}</p>
+            ))}
+          </div>
+
+          {specNotes.length > 0 && (
+            <div class="flex flex-col gap-3">
+              <h2 class="heading-3">Utilizare</h2>
+              <ul class="flex list-disc flex-col gap-1.5 pl-5 text-ink-soft">
+                {specNotes.map((note) => <li>{note}</li>)}
+              </ul>
+            </div>
+          )}
         </div>
       </article>
     </div>
+  </section>
 
-    <section class="flex flex-col gap-4">
-      <h2 class="text-2xl text-neutral-700">Alte produse</h2>
-      <ul class="flex flex-col gap-2 text-neutral-600">
-        {related.map((item: any) => (
-          <li>
-            <a
-              href={productPath(item.data.slug)}
-              class="font-medium text-brand hover:underline"
-            >
-              {item.data.name}
-            </a>
-            {item.data.specs?.length > 0 && (
-              <span> — {item.data.specs.join(", ")}</span>
-            )}
+  <section class="section-y bg-surface">
+    <div class="container-page">
+      <h2 class="heading-2">Ridicare și livrare</h2>
+
+      <ul class="mt-6 grid gap-4 md:grid-cols-3">
+        <li class="card flex gap-3 p-5">
+          <Icon name="pin" size={24} class="mt-0.5 shrink-0 text-brand-dark" />
+          <div>
+            <h3 class="heading-3">Ridicare de la depozit</h3>
+            <p class="mt-1 text-ink-soft">{COMPANY.address}</p>
+            <p class="mt-1">
+              <a href={COMPANY.mapUrl} rel="noopener" class="tap-link">Deschideți harta</a>
+            </p>
+          </div>
+        </li>
+
+        {hours && (
+          <li class="card flex gap-3 p-5">
+            <Icon name="clock" size={24} class="mt-0.5 shrink-0 text-brand-dark" />
+            <div>
+              <h3 class="heading-3">Program</h3>
+              <p class="mt-1 text-ink-soft">{hours.label}</p>
+            </div>
           </li>
-        ))}
+        )}
+
+        {ASSUMPTIONS.delivery && (
+          <li class="card flex gap-3 p-5">
+            <Icon name="truck" size={24} class="mt-0.5 shrink-0 text-brand-dark" />
+            <div>
+              <h3 class="heading-3">Livrare</h3>
+              <p class="mt-1 text-ink-soft">{ASSUMPTIONS.delivery}</p>
+            </div>
+          </li>
+        )}
       </ul>
-    </section>
-  </main>
-  <Map />
+    </div>
+  </section>
+
+  <section class="section-y bg-white">
+    <div class="container-page flex flex-col gap-6">
+      <h2 class="heading-2">{tableTitle}</h2>
+
+      <CompareTable
+        caption={`${categoryName}: produse, mărimi și prețuri`}
+        columns={sizeTable.columns}
+        rows={sizeTable.rows}
+      />
+
+      {categoryPage && (
+        <p>
+          <a href={categoryHref} class="tap-link">Vedeți categoria: {categoryPage.h1}</a>
+        </p>
+      )}
+
+      {otherCategories.length > 0 && (
+        <>
+          <h2 class="heading-2 mt-6">Alte produse</h2>
+          <ul class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            {otherCategories.map((item: any) => (
+              <li>
+                <ProductCard product={item.data} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
+
+  <ContactCta />
 </Layout>
+
+<style>
+  /* One column on a phone. Photo on the left, facts on the right from 900px. */
+  .product-layout {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .product-layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .product-media {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  /* The tinted tile of the photo. The photo is in the centre. */
+  .product-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  /*
+    width and height `auto` with max limits: the photo scales down to fit,
+    keeps its aspect ratio, and never grows above its natural size.
+  */
+  .product-media img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 30rem;
+    border-radius: 0.5rem;
+    mix-blend-mode: multiply;
+  }
+
+  /* A small photo gets a low tile, so that the tile is not an empty box. */
+  .product-media-small {
+    min-height: 16rem;
+    padding: 2rem;
+  }
+
+  .product-buy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-brand-tint);
+  }
+
+  /* The label of the phone button is long. On a phone it can use two lines. */
+  .product-buy :global(.product-call) {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  @media (max-width: 639px) {
+    .product-buy :global(.product-call) {
+      width: 100%;
+    }
+  }
+
+  /* A text link that stands alone gets a tall tap area. */
+  .tap-link {
+    display: inline-block;
+    padding-block: 0.75rem;
+    font-weight: 600;
+    color: var(--color-brand-deep);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The category name above the h1 keeps the colour of the eyebrow. */
+  .eyebrow .tap-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .product-price {
+    color: var(--color-brand-deep);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .product-stock {
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+</style>

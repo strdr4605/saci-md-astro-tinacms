@@ -1,0 +1,153 @@
+---
+// A table that compares rows of facts, for example the sizes of one category.
+// The first column is the header of each row.
+// A cell is plain text, or a link: { text, href }.
+// On a small screen the table scrolls inside its own wrapper.
+// Usage:
+//   <CompareTable
+//     caption="Mărimi de saci din plasă"
+//     columns={["Mărime", "Capacitate", "Preț"]}
+//     rows={[[{ text: "40 × 58 cm", href: "/saci-plasa-40x58/" }, "aprox. 20 kg", "Preț la cerere"]]}
+//   />
+
+type Cell = string | { text: string; href: string };
+
+interface Props {
+  // The title of the table. Screen readers read it first.
+  caption: string;
+  columns: string[];
+  rows: Cell[][];
+  class?: string;
+}
+
+const { caption, columns, rows, class: className = "" } = Astro.props;
+
+// Number of characters from which a cell is a long text.
+const LONG_TEXT = 28;
+---
+
+{rows.length > 0 && (
+  <p class="compare-hint">Glisați tabelul spre stânga pentru a vedea toate coloanele.</p>
+  <div
+    class:list={["compare-table", className]}
+    role="region"
+    aria-label={caption}
+    tabindex="0"
+  >
+    <table>
+      <caption>{caption}</caption>
+
+      <thead>
+        <tr>
+          {columns.map((column) => <th scope="col">{column}</th>)}
+        </tr>
+      </thead>
+
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            {row.map((cell, index) => {
+              const content =
+                typeof cell === "string" ? cell : <a href={cell.href}>{cell.text}</a>;
+
+              if (index === 0) return <th scope="row">{content}</th>;
+
+              // A long text can use more lines. A short text stays on one line.
+              const isLong = typeof cell === "string" && cell.length > LONG_TEXT;
+
+              return <td class:list={{ "cell-long": isLong }}>{content}</td>;
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
+<style>
+  /* The hint is for a small screen, where the table is wider than the page. */
+  .compare-hint {
+    margin: 0 0 0.5rem;
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 48rem) {
+    .compare-hint {
+      display: none;
+    }
+  }
+
+  /* The wrapper scrolls. The page does not get a horizontal scroll bar. */
+  .compare-table {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: #fff;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  caption {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  tbody tr + tr {
+    border-top: 1px solid var(--color-line);
+  }
+
+  tbody th {
+    color: var(--color-ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+
+  tbody td.cell-long {
+    min-width: 14rem;
+    white-space: normal;
+  }
+
+  /* A link in a cell has a tall tap area. */
+  tbody a {
+    display: inline-block;
+    min-width: 2.75rem;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
+    color: var(--color-brand-dark);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  tbody a:hover {
+    color: var(--color-brand-deep);
+  }
+</style>
