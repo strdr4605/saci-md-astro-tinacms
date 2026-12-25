@@ -1,11 +1,14 @@
+import { COMPANY } from "./company";
 import { WHOLESALE_NOTE, TVA_LABEL, formatPrice } from "./pricing";
 
+// The Markdown twins and the feeds read this object.
+// The values come from company.ts. Keep the shape.
 export const company = {
-  name: "Sim Construct Grup S.R.L.",
-  site: "https://saci.md",
-  phone: "+373 69 149 730",
-  address: "str. Nicolae Dimo 17/1, Chișinău, Republica Moldova",
-  map: "https://maps.app.goo.gl/GAWu84AruE7GSy628",
+  name: COMPANY.legalName,
+  site: COMPANY.siteUrl,
+  phone: COMPANY.phoneInternational,
+  address: `${COMPANY.address}, ${COMPANY.country}`,
+  map: COMPANY.mapUrl,
 };
 
 const productUrl = (slug: string) =>

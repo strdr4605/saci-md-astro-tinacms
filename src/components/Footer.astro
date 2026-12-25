@@ -1,7 +1,146 @@
-<footer class="flex flex-col gap-6 py-12">
-  <h3 class="text-2xl">© Sim Construct Grup S.R.L.</h3>
-  <nav aria-label="Subsol" class="flex flex-wrap gap-6">
-    <a href="/contact/" class="hover:text-brand">Contact</a>
-    <a href="/despre-noi/" class="hover:text-brand">Despre noi</a>
-  </nav>
+---
+// The site footer: company facts and the main links.
+// Layout.astro renders it one time. All facts come from company.ts.
+
+import { ASSUMPTIONS, COMPANY } from "../lib/company";
+import {
+  ABOUT_LINK,
+  CATEGORY_LINKS,
+  CONTACT_LINK,
+  GUIDE_LINK,
+  LEGUME_LINK,
+} from "../lib/navigation";
+import Icon from "./Icon.astro";
+
+const hours = ASSUMPTIONS.openingHours;
+const infoLinks = [
+  LEGUME_LINK,
+  { ...GUIDE_LINK, label: "Ghid: cum alegi sacii pentru legume" },
+  CONTACT_LINK,
+  ABOUT_LINK,
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer bg-night text-white/80">
+  <div class="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:py-14">
+    <div class="flex flex-col gap-4">
+      <p class="text-xl font-extrabold text-white">{COMPANY.brand}</p>
+      <p class="max-w-sm">
+        {COMPANY.legalName} – saci din polipropilenă, plasă, polietilenă și big bags.
+        Comenzile se fac prin telefon.
+      </p>
+
+      <ul class="flex flex-col gap-3">
+        <li>
+          <a href={COMPANY.telHref} class="footer-fact text-lg font-bold text-white">
+            <Icon name="phone" class="footer-icon" />
+            <span>{COMPANY.phoneDisplay}</span>
+          </a>
+        </li>
+        <li>
+          <a href={COMPANY.mapUrl} target="_blank" rel="noopener noreferrer" class="footer-fact">
+            <Icon name="pin" class="footer-icon" />
+            <span>{COMPANY.address}</span>
+          </a>
+        </li>
+        {hours && (
+          <li class="footer-fact">
+            <Icon name="clock" class="footer-icon" />
+            <span>{hours.label}</span>
+          </li>
+        )}
+        {ASSUMPTIONS.email && (
+          <li>
+            <a href={`mailto:${ASSUMPTIONS.email}`} class="footer-fact">
+              <span>{ASSUMPTIONS.email}</span>
+            </a>
+          </li>
+        )}
+      </ul>
+
+      {ASSUMPTIONS.messagingApps.length > 0 && (
+        <ul class="flex flex-wrap gap-3">
+          {ASSUMPTIONS.messagingApps.map((app) => (
+            <li>
+              <a href={app.href} class="btn btn-outline-inverse btn-sm" rel="noopener noreferrer">
+                {app.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <nav aria-label="Categorii în subsol">
+      <p class="footer-title">Produse</p>
+      <ul class="flex flex-col">
+        {CATEGORY_LINKS.map((link) => (
+          <li>
+            <a href={link.href} class="footer-link">{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-label="Subsol">
+      <p class="footer-title">Informații</p>
+      <ul class="flex flex-col">
+        {infoLinks.map((link) => (
+          <li>
+            <a href={link.href} class="footer-link">{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="border-t border-white/15">
+    <div class="container-page flex flex-col gap-1 py-5 text-sm text-white/70 sm:flex-row sm:justify-between">
+      <p>© {year} {COMPANY.legalName}</p>
+      {ASSUMPTIONS.idno && <p>IDNO {ASSUMPTIONS.idno}</p>}
+    </div>
+  </div>
 </footer>
+
+<style>
+  .footer-title {
+    margin-bottom: 0.5rem;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    text-decoration: none;
+  }
+
+  .footer-link:hover,
+  a.footer-fact:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .footer-fact {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .footer-fact :global(.footer-icon) {
+    flex-shrink: 0;
+    margin-top: 0.2em;
+    color: var(--color-brand);
+  }
+
+  /* The focus ring must be visible on the dark background. */
+  .site-footer :global(a:focus-visible) {
+    outline-color: #fff;
+  }
+</style>

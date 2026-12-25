@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
 import Map from "../components/Map.astro";
 import { formatPriceBlock, formatPriceValue } from "../lib/pricing";
 import {
@@ -164,19 +163,18 @@ const productJsonLd = {
   canonical={pageUrl}
   jsonLd={productJsonLd}
 >
-  <Header />
-  <main class="flex flex-col gap-10 px-6 py-10 sm:px-10 lg:px-14">
+  <div class="container-page flex flex-col gap-10 py-10">
     <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
-      <a href="/" class="hover:text-brand">Home</a>
+      <a href="/" class="hover:text-brand-dark">Home</a>
       <span aria-hidden="true"> / </span>
-      <a href={categoryHref} class="hover:text-brand">{categoryName}</a>
+      <a href={categoryHref} class="hover:text-brand-dark">{categoryName}</a>
       <span aria-hidden="true"> / </span>
       <span>{product.data.name}</span>
     </nav>
 
     <div class="flex flex-col items-center md:flex-row md:gap-14">
       <img
-        class="h-96 md:h-[560px]"
+        class="h-auto max-h-96 w-auto max-w-full self-start object-contain md:max-h-[560px]"
         src={product.data.imgSrc}
         alt={product.data.name}
         loading="lazy"
@@ -196,7 +194,7 @@ const productJsonLd = {
             )}
           </div>
           <div class="flex flex-col gap-1">
-            <p class="text-xl font-semibold text-green-700/90">{priceLine}</p>
+            <p class="text-xl font-semibold text-brand-dark">{priceLine}</p>
             {wholesaleNote && (
               <p class="text-sm text-neutral-500">{wholesaleNote}</p>
             )}
@@ -226,7 +224,7 @@ const productJsonLd = {
           <li>
             <a
               href={productPath(item.data.slug)}
-              class="font-medium text-brand hover:underline"
+              class="font-medium text-brand-dark hover:underline"
             >
               {item.data.name}
             </a>
@@ -237,6 +235,6 @@ const productJsonLd = {
         ))}
       </ul>
     </section>
-  </main>
+  </div>
   <Map />
 </Layout>

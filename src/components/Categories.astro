@@ -9,6 +9,6 @@ const allCategories = selectCategories(
 );
 ---
 
-<main id="catalog">
+<div id="catalog">
     {allCategories.map((category, index) => <Category category={category} index={index} />)}
-</main>
+</div>
