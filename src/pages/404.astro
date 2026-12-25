@@ -1,7 +1,7 @@
 ---
 // The page for an address that does not exist. It helps the visitor to
 // continue: the categories, the page for vegetables, the home page, the phone.
-// Search engines must not index it: the head gets a robots noindex tag.
+// Search engines must not index it: Layout writes the robots noindex tag.
 
 import Layout from "../layouts/Layout.astro";
 import CallButton from "../components/CallButton.astro";
@@ -20,9 +20,8 @@ const LINKS = [
   title="Pagina nu a fost găsită | Saci.md"
   description="Pagina pe care o căutați nu există. Vedeți catalogul de saci sau sunați-ne pentru ajutor."
   canonical={`${SITE_URL}/404/`}
+  robots="noindex"
 >
-  <meta slot="head" name="robots" content="noindex" />
-
   <section class="section-y bg-white">
     <div class="container-page flex flex-col gap-8">
       <SectionHeading

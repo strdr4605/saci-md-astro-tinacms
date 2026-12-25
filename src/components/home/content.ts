@@ -5,14 +5,21 @@
 
 import { ASSUMPTIONS, COMPANY } from "../../lib/company";
 import { CATEGORY_PAGES, categoryPagePath } from "../../lib/categories";
-import { GUIDE_PATH, LEGUME_PATH } from "../../lib/legume";
+import { GUIDE_PATH, LEGUME_PATH, PACK_ANSWER } from "../../lib/legume";
+
+// ---------------------------------------------------------------- head
+
+// The title has 60 characters or less. The description has 160 or less.
+export const HOME_TITLE = `Saci rafie, plasă, polietilenă, Big Bag ${COMPANY.city} | Saci.md`;
+
+export const HOME_DESCRIPTION = `Saci din polipropilenă (rafie), plasă și polietilenă, saci Big Bag. Depozit în ${COMPANY.address}. Comenzi la telefon: ${COMPANY.phoneDisplay}.`;
 
 // ---------------------------------------------------------------- hero
 
 export const HOME_H1 = `Saci și Big Bag-uri în ${COMPANY.city}`;
 
 export const HOME_LEAD =
-  "Saci din polipropilenă (rafie), plasă și polietilenă pentru legume, cereale, construcții și gospodărie. Vindem cu bucata și angro.";
+  "Saci din polipropilenă (rafie), plasă și polietilenă pentru legume, cereale, construcții și gospodărie.";
 
 // ---------------------------------------------------------------- facts
 
@@ -214,12 +221,11 @@ export const HOME_FAQ: HomeFaqItem[] = [
     : []),
   {
     question: "Cât costă sacii?",
-    answer: `Prețul depinde de mărimea sacului și de cantitate. Sunați la ${COMPANY.phoneDisplay} pentru prețul curent. Prețul angro se discută la telefon.`,
+    answer: `Prețul depinde de mărimea sacului și de cantitate. Sunați la ${COMPANY.phoneDisplay}.`,
   },
   {
-    question: "Vindeți sacii cu bucata sau numai angro?",
-    answer:
-      "Vindem sacii cu bucata și angro. Unele mărimi se vând la set. Pagina produsului arată ambalarea, dacă aceasta este stabilită.",
+    question: "Sacii se vând cu bucata sau în seturi?",
+    answer: PACK_ANSWER,
   },
 ];
 
@@ -381,7 +387,7 @@ const sizeMeasure = (size?: string): number => {
   return numbers.reduce((total, value) => total * value, 1);
 };
 
-// "Plasă tubulară si stretch" gives "plasa-tubulara-si-stretch".
+// "Plasă tubulară și stretch" gives "plasa-tubulara-si-stretch".
 const slugify = (text: string): string =>
   text
     .normalize("NFD")
