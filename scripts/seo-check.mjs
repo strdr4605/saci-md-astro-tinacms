@@ -129,7 +129,7 @@ const EXPECTATIONS = {
     llmsTxt: true,
   },
   // T8: the guide article "Cum alegi sacii pentru legume".
-  "/ghid/cum-alezi-sacii-pentru-legume/": {
+  "/ghid/cum-alegi-sacii-pentru-legume/": {
     titleMentions: ["Chișinău"],
     descriptionMentions: ["Chișinău"],
     h1Mentions: ["saci pentru legume", "Chișinău"],

@@ -39,10 +39,10 @@ export const LEGUME_PARAGRAPHS = [
 ];
 
 // ---------------------------------------------------------------- guide
-// The guide article /ghid/cum-alezi-sacii-pentru-legume/.
+// The guide article /ghid/cum-alegi-sacii-pentru-legume/.
 // The page and the Markdown twin import this file. They do not repeat the text.
 
-export const GUIDE_SLUG = "cum-alezi-sacii-pentru-legume";
+export const GUIDE_SLUG = "cum-alegi-sacii-pentru-legume";
 export const GUIDE_PATH = `/ghid/${GUIDE_SLUG}/`;
 
 export const GUIDE_TITLE = "Cum alegi saci pentru legume în Chișinău | Saci.md";
