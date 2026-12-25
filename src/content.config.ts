@@ -12,6 +12,14 @@ const productsCollection = defineCollection({
     outOfStock: z.boolean().optional(),
     price: z.number().int().optional(),
     unit: z.string().optional(),
+
+    // Structured facts for the product card and the spec table. All optional.
+    // tina/config.ts has the same fields. Keep the two files in sync.
+    size: z.string().optional(),
+    capacityKg: z.string().optional(),
+    material: z.string().optional(),
+    pack: z.string().optional(),
+    thicknessMicrons: z.number().optional(),
   }),
 });
 

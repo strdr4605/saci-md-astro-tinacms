@@ -112,6 +112,43 @@ export default defineConfig({
             required: false,
             options: UNIT_OPTIONS,
           },
+          // Structured facts for the product card and the spec table.
+          // src/content.config.ts has the same fields. Keep the two files in sync.
+          {
+            type: "string",
+            name: "size",
+            label: "Dimensiuni",
+            description: "Lățime × lungime, în cm. Exemplu: 50 × 80 cm",
+            required: false,
+          },
+          {
+            type: "string",
+            name: "capacityKg",
+            label: "Capacitate (kg)",
+            description: "Numai numărul sau intervalul. Exemplu: 20–30",
+            required: false,
+          },
+          {
+            type: "string",
+            name: "material",
+            label: "Material",
+            description: "Exemplu: Polipropilenă",
+            required: false,
+          },
+          {
+            type: "string",
+            name: "pack",
+            label: "Ambalare",
+            description: "Exemplu: set de 100 buc",
+            required: false,
+          },
+          {
+            type: "number",
+            name: "thicknessMicrons",
+            label: "Grosime (microni)",
+            description: "Exemplu: 80",
+            required: false,
+          },
           {
             type: "boolean",
             name: "outOfStock",
