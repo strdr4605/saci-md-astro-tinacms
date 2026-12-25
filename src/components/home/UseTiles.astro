@@ -1,0 +1,67 @@
+---
+// The tiles "what do you put in the sack": each tile goes to the page with
+// the sacks for that use.
+
+import Icon from "../Icon.astro";
+import SectionHeading from "../SectionHeading.astro";
+import { USE_TILES } from "./content";
+---
+
+<section class="section-y bg-surface" aria-labelledby="utilizari">
+  <div class="container-page flex flex-col gap-6">
+    <SectionHeading
+      id="utilizari"
+      title="Ce puneți în sac?"
+      lead="Alegeți utilizarea și vedeți sacii potriviți."
+    />
+
+    <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+      {USE_TILES.map((tile) => (
+        <li class="use-tile-item">
+          <a href={tile.href} class="use-tile card card-link">
+            <h3 class="heading-3">{tile.title}</h3>
+            <p class="text-sm text-ink-soft">{tile.text}</p>
+            <span class="use-tile-more">
+              <span>{tile.linkLabel}</span>
+              <Icon name="arrow" size={16} class="shrink-0" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .use-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1rem;
+    border-top: 4px solid var(--color-brand);
+    text-decoration: none;
+  }
+
+  .use-tile-more {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    color: var(--color-brand-dark);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .use-tile:hover .use-tile-more {
+    color: var(--color-brand-deep);
+  }
+
+  /* Five tiles in two columns: the last tile takes the full row. */
+  @media (max-width: 767px) {
+    .use-tile-item:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+  }
+</style>
